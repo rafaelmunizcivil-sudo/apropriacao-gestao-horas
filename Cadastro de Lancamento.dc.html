@@ -192,6 +192,29 @@
   </div>
 </sc-if>
 
+<sc-if value="{{ duplicataAberta }}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; background: rgba(16,38,92,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
+    <div style="background: #fff; border-radius: 14px; padding: 28px; width: 420px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; gap: 14px; align-items: flex-start;">
+        <div style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: #fdecea; display: flex; align-items: center; justify-content: center;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c1512f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size: 17px; font-weight: 700; color: #10265c; margin-bottom: 6px;">Lançamento duplicado</div>
+          <div style="font-size: 14px; color: #4b5066; line-height: 1.5;">Já existe um lançamento nesse dia com o mesmo Cliente, Contrato, Projeto e Tipo de Tarefa. Pra não duplicar horas, edite o lançamento já existente e ajuste a quantidade de horas nele, em vez de criar um novo.</div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button onClick="{{ fecharDuplicataAviso }}" style="padding: 10px 18px; border-radius: 8px; border: none; background: #c1512f; color: #fff; font-size: 14px; cursor: pointer;">Entendi</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
 <sc-if value="{{ cadastroAberto }}" hint-placeholder-val="{{ false }}">
   <div style="position: fixed; inset: 0; background: rgba(16,38,92,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
     <div style="background: #fff; border-radius: 14px; padding: 28px; width: 620px; max-height: 80vh; overflow-y: auto; box-shadow: 0 12px 30px rgba(0,0,0,0.25);">
@@ -874,6 +897,7 @@ class Component extends DCLogic {
     trocarSenhaAberto: false, novaSenha: '', trocarSenhaMsg: '', trocarSenhaErro: '',
     confirmExcluirAberto: false, confirmExcluirLancamento: null,
     confirmHorasExtraAberto: false, horasExtraPendente: null,
+    duplicataAberta: false,
     mesExportacaoSelecionado: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`,
     cadastroAberto: false, novoNome: '', novoEmail: '', novoPerfil: 'funcionario', cadastroMsg: '', cadastroErro: '', cadastroCarregando: false, cadastroModo: 'lista',
     usuariosMapa: {}, usuariosLista: [],
@@ -1424,6 +1448,7 @@ class Component extends DCLogic {
   ehFeria(tipoTarefa) { return (tipoTarefa || '').startsWith('FERIA'); }
 
   onSalvar = async () => {
+    if (this._salvandoLancamento) return;
     const s = this.state;
     const isFeria = this.ehFeria(s.tipoTarefa);
     const camposFaltando = [];
@@ -1446,6 +1471,20 @@ class Component extends DCLogic {
       this.setState({ mensagem: 'A data de fim das férias não pode ser anterior ao início.', mensagemTipo: 'erro' });
       return;
     }
+    if (!isFeria) {
+      const duplicado = s.lancamentos.some((l) =>
+        l.id !== s.editingId &&
+        l.dia === s.diaTrabalho &&
+        l.cliente === s.cliente &&
+        l.contrato === s.contrato &&
+        l.projeto === s.projeto &&
+        l.tipoTarefa === s.tipoTarefa
+      );
+      if (duplicado) {
+        this.setState({ duplicataAberta: true });
+        return;
+      }
+    }
     const horas = isFeria ? 8 : parseFloat(String(s.horasGastas).replace(',', '.'));
     if (isNaN(horas) || horas <= 0) {
       this.setState({ mensagem: 'Horas gastas inválidas.', mensagemTipo: 'erro' });
@@ -1467,6 +1506,8 @@ class Component extends DCLogic {
   };
 
   executarSalvamento = async (horas, isFeria) => {
+    if (this._salvandoLancamento) return;
+    this._salvandoLancamento = true;
     const s = this.state;
     try {
       if (isFeria && !s.editingId) {
@@ -1503,6 +1544,8 @@ class Component extends DCLogic {
       });
     } catch (e) {
       this.setState({ mensagem: 'Erro ao salvar no banco de dados. Tente novamente.', mensagemTipo: 'erro' });
+    } finally {
+      this._salvandoLancamento = false;
     }
   };
 
@@ -1522,6 +1565,7 @@ class Component extends DCLogic {
     this.setState({ confirmHorasExtraAberto: false, horasExtraPendente: null });
     await this.executarSalvamento(horas, false);
   };
+  fecharDuplicataAviso = () => this.setState({ duplicataAberta: false });
   onMesExportacaoChange = (e) => this.setState({ mesExportacaoSelecionado: e.target.value });
 
   editarLancamento = (l) => {
@@ -1905,6 +1949,19 @@ class Component extends DCLogic {
     return opcoes;
   }
 
+  // Nomes de funcionários para as planilhas de exportação (uma linha por
+  // funcionário), excluindo o perfil RH: quem tem perfil RH não preenche
+  // o formulário de lançamento, então não deve aparecer como uma linha
+  // vazia/zerada nessas planilhas.
+  obterNomesFuncionariosExportacao() {
+    const idsRH = new Set(this.state.usuariosLista.filter((u) => u.perfil === 'rh').map((u) => u.id));
+    return [...new Set(
+      Object.entries(this.state.usuariosMapa)
+        .filter(([id]) => !idsRH.has(id))
+        .map(([, nome]) => nome)
+    )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }
+
   gerarPlanilhaHorasFunc() {
     const { ano, mes } = this.getAnoMesExportacao();
     const primeiroDia = new Date(ano, mes, 1);
@@ -1936,7 +1993,7 @@ class Component extends DCLogic {
     const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
     const rotulos = semanas.map((s, i) => `SEMANA ${i + 1} (${fmt(s.inicio)} a ${fmt(s.fim)})`);
 
-    const nomesUsuarios = [...new Set(Object.values(this.state.usuariosMapa))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
     const lancamentosMes = this.state.lancamentosTodos.filter((l) => {
       const d = new Date(l.dia + 'T00:00:00');
       return d.getFullYear() === ano && d.getMonth() === mes;
@@ -2158,7 +2215,7 @@ class Component extends DCLogic {
       return d.getFullYear() === ano && d.getMonth() === mes;
     });
 
-    const nomesUsuarios = [...new Set(Object.values(this.state.usuariosMapa))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
 
     // contratos distintos com lançamento no mês; CONSOL sempre por último
     const contratosSet = new Set(lancamentosMes.map((l) => l.contrato).filter(Boolean));
@@ -2387,7 +2444,7 @@ class Component extends DCLogic {
       const d = new Date(l.dia + 'T00:00:00');
       return d.getFullYear() === ano && d.getMonth() === mes;
     });
-    const nomesUsuarios = [...new Set(Object.values(this.state.usuariosMapa))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
 
     const nColunas = 4;
     const linhas = [['Detalhamento de Horas por Tarefa']];
@@ -2495,7 +2552,7 @@ class Component extends DCLogic {
       const d = new Date(l.dia + 'T00:00:00');
       return d.getFullYear() === ano && d.getMonth() === mes;
     });
-    const nomesUsuarios = [...new Set(Object.values(this.state.usuariosMapa))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
 
     let diasUteisMes = 0;
     {
@@ -2751,6 +2808,8 @@ class Component extends DCLogic {
       horasExtraPendente: s.horasExtraPendente,
       cancelarHorasExtra: this.cancelarHorasExtra,
       confirmarHorasExtra: this.confirmarHorasExtra,
+      duplicataAberta: s.duplicataAberta,
+      fecharDuplicataAviso: this.fecharDuplicataAviso,
       mesesExportacaoDisponiveis: this.getMesesExportacaoDisponiveis(),
       mesExportacaoSelecionado: s.mesExportacaoSelecionado,
       onMesExportacaoChange: this.onMesExportacaoChange,
