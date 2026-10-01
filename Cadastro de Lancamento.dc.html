@@ -803,7 +803,12 @@ const CONTRATOS_RAW = [
   { contrato: 'CONSOL', nome: 'CONSOL', tipo: '', cliente: 'CONSOL' },
 ];
 
-function clienteChave(item) { return item.cliente === 'CONSOL' ? 'CONSOL' : (item.tipo ? `${item.tipo} ${item.cliente}` : item.cliente); }
+// Clientes que NÃO devem ter o tipo do contrato (P/M/S/V) exibido como
+// prefixo, mesmo tendo contratos de tipos diferentes — ficam agrupados sob
+// um único nome de cliente no sistema todo (seletor de lançamento, lista de
+// contratos etc.).
+const CLIENTES_SEM_PREFIXO_TIPO = new Set(['CONSOL', 'SINFRA/MT']);
+function clienteChave(item) { return CLIENTES_SEM_PREFIXO_TIPO.has(item.cliente) ? item.cliente : (item.tipo ? `${item.tipo} ${item.cliente}` : item.cliente); }
 
 function ordenarClientes(lista) {
   const ordemGrupo = { P: 0, S: 1, M: 2 };
@@ -2852,7 +2857,7 @@ class Component extends DCLogic {
         const numB = parseInt(b.contrato.split('-')[1] || '0');
         return numA - numB;
       }).map((c, i) => {
-        return { ...c, clienteExibicao: c.tipo ? `${c.tipo} ${c.cliente}` : c.cliente, rowBg: i % 2 === 0 ? '#eaf1fb' : '#fff' };
+        return { ...c, clienteExibicao: CLIENTES_SEM_PREFIXO_TIPO.has(c.cliente) ? c.cliente : (c.tipo ? `${c.tipo} ${c.cliente}` : c.cliente), rowBg: i % 2 === 0 ? '#eaf1fb' : '#fff' };
       }),
       abrirCadastroContrato: this.abrirCadastroContrato,
       fecharCadastroContrato: this.fecharCadastroContrato,
