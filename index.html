@@ -6,113 +6,6 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<script>
-(function(){
-  var log = [];
-  window.__dcErrorLog = log;
-  function fmt(e){
-    if (e instanceof Error) return (e.name||'Error') + ': ' + (e.message||'') + (e.stack ? '\n' + e.stack.split('\n').slice(0,4).join('\n') : '');
-    try { return typeof e === 'string' ? e : JSON.stringify(e); } catch(_) { return String(e); }
-  }
-  function push(prefix, args){
-    try {
-      var parts = Array.prototype.map.call(args, function(a){ return fmt(a); });
-      log.push('[' + prefix + '] ' + parts.join(' '));
-    } catch(_){}
-  }
-  var origError = console.error.bind(console);
-  console.error = function(){
-    push('console.error', arguments);
-    origError.apply(console, arguments);
-    updatePanelIfOpen();
-    autoOpenOnce();
-  };
-  var origWarn = console.warn.bind(console);
-  console.warn = function(){
-    push('console.warn', arguments);
-    origWarn.apply(console, arguments);
-    updatePanelIfOpen();
-  };
-  window.addEventListener('error', function(ev){
-    push('window.error', [ev.error || ev.message || ev]);
-    updatePanelIfOpen();
-    autoOpenOnce();
-  });
-  window.addEventListener('unhandledrejection', function(ev){
-    push('unhandledrejection', [ev.reason]);
-    updatePanelIfOpen();
-    autoOpenOnce();
-  });
-
-  var panelEl = null, btnEl = null, autoOpened = false;
-
-  function detailsText(){
-    return 'Navegador: ' + navigator.userAgent
-      + '\nURL: ' + location.href
-      + '\nApp iniciado (dcContentKeyed): ' + (!!window.__dcContentKeyed)
-      + '\n\n--- Log (' + log.length + ') ---\n'
-      + (log.length ? log.join('\n---\n') : '(nenhum evento registrado ainda)');
-  }
-
-  function updatePanelIfOpen(){
-    if (panelEl) {
-      var pre = document.getElementById('__dc_diag_details');
-      if (pre) pre.textContent = detailsText();
-    }
-    if (btnEl) btnEl.textContent = '\u{1F527} Diagn\u00f3stico' + (log.length ? ' (' + log.length + ')' : '');
-  }
-
-  function autoOpenOnce(){
-    if (autoOpened) return;
-    autoOpened = true;
-    openPanel();
-  }
-
-  function openPanel(){
-    if (!document.body) { document.addEventListener('DOMContentLoaded', openPanel); return; }
-    if (panelEl) { panelEl.style.display = 'block'; updatePanelIfOpen(); return; }
-    panelEl = document.createElement('div');
-    panelEl.id = '__dc_diag_banner';
-    panelEl.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#a13a2c;color:#fff;font-family:monospace;font-size:13px;padding:20px;overflow:auto;box-sizing:border-box;';
-    var h = document.createElement('div');
-    h.style.cssText = 'font-size:16px;font-weight:bold;margin-bottom:10px;';
-    h.textContent = '\u26A0 Diagn\u00f3stico do sistema \u2014 envie um print desta tela para o suporte';
-    var pre = document.createElement('pre');
-    pre.id = '__dc_diag_details';
-    pre.style.cssText = 'white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.2);padding:12px;border-radius:8px;';
-    pre.textContent = detailsText();
-    var closeBtn = document.createElement('button');
-    closeBtn.textContent = 'Fechar';
-    closeBtn.style.cssText = 'margin-top:14px;margin-right:8px;padding:10px 18px;border:none;border-radius:8px;background:#fff;color:#a13a2c;font-weight:bold;cursor:pointer;';
-    closeBtn.onclick = function(){ panelEl.style.display = 'none'; };
-    var reloadBtn = document.createElement('button');
-    reloadBtn.textContent = 'Recarregar p\u00e1gina';
-    reloadBtn.style.cssText = 'margin-top:14px;padding:10px 18px;border:none;border-radius:8px;background:transparent;color:#fff;border:1px solid #fff;font-weight:bold;cursor:pointer;';
-    reloadBtn.onclick = function(){ location.reload(); };
-    panelEl.appendChild(h); panelEl.appendChild(pre); panelEl.appendChild(closeBtn); panelEl.appendChild(reloadBtn);
-    document.body.appendChild(panelEl);
-  }
-
-  function addButton(){
-    if (!document.body) { document.addEventListener('DOMContentLoaded', addButton); return; }
-    btnEl = document.createElement('button');
-    btnEl.id = '__dc_diag_toggle';
-    btnEl.textContent = '\u{1F527} Diagn\u00f3stico';
-    btnEl.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:2147483646;background:#10265c;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:12px;font-family:Arial,sans-serif;cursor:pointer;opacity:0.55;box-shadow:0 2px 8px rgba(0,0,0,0.25);';
-    btnEl.onclick = openPanel;
-    document.body.appendChild(btnEl);
-  }
-  addButton();
-
-  setTimeout(function(){
-    if (!window.__dcContentKeyed) {
-      log.push('[timeout] O sistema n\u00e3o terminou de iniciar em 8s (poss\u00edvel bloqueio de rede, extens\u00e3o do navegador, ou vers\u00e3o de navegador incompat\u00edvel).');
-      updatePanelIfOpen();
-      autoOpenOnce();
-    }
-  }, 8000);
-})();
-</script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -140,22 +33,7 @@
   <div style="position: fixed; inset: 0; background: rgba(16,38,92,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
     <div style="background: #fff; border-radius: 14px; padding: 28px; width: 340px; box-shadow: 0 12px 30px rgba(0,0,0,0.25);">
       <div style="font-size: 18px; font-weight: 600; color: #10265c; margin-bottom: 8px;">Trocar senha</div>
-      <div style="position: relative; margin-bottom: 8px;">
-        <sc-if value="{{ mostrarNovaSenha }}" hint-placeholder-val="{{ false }}">
-          <input type="text" placeholder="Nova senha (mín. 6 caracteres)" value="{{ novaSenha }}" onChange="{{ onNovaSenhaChange }}" style="width: 100%; box-sizing: border-box; padding: 10px 42px 10px 14px; border: 1px solid #d9d9d9; border-radius: 8px; font-size: 16px;">
-        </sc-if>
-        <sc-if value="{{ !mostrarNovaSenha }}" hint-placeholder-val="{{ false }}">
-          <input type="password" placeholder="Nova senha (mín. 6 caracteres)" value="{{ novaSenha }}" onChange="{{ onNovaSenhaChange }}" style="width: 100%; box-sizing: border-box; padding: 10px 42px 10px 14px; border: 1px solid #d9d9d9; border-radius: 8px; font-size: 16px;">
-        </sc-if>
-        <button type="button" onClick="{{ toggleMostrarNovaSenha }}" title="Mostrar/ocultar senha" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 6px; display: flex; align-items: center; color: #6b7280;">
-          <sc-if value="{{ mostrarNovaSenha }}" hint-placeholder-val="{{ false }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-          </sc-if>
-          <sc-if value="{{ !mostrarNovaSenha }}" hint-placeholder-val="{{ false }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-          </sc-if>
-        </button>
-      </div>
+      <input type="password" placeholder="Nova senha (mín. 6 caracteres)" value="{{ novaSenha }}" onChange="{{ onNovaSenhaChange }}" style="width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #d9d9d9; border-radius: 8px; font-size: 16px; margin-bottom: 8px;">
       <sc-if value="{{ trocarSenhaErro }}" hint-placeholder-val="{{ false }}">
         <div style="color: #a13a2c; font-size: 13px; margin-bottom: 8px;">{{ trocarSenhaErro }}</div>
       </sc-if>
@@ -178,53 +56,6 @@
       <div style="display: flex; justify-content: flex-end; gap: 10px;">
         <button onClick="{{ cancelarExclusao }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #d9d9d9; background: #fff; color: #555; font-size: 14px; cursor: pointer;">Cancelar</button>
         <button onClick="{{ confirmarExclusao }}" style="padding: 10px 18px; border-radius: 8px; border: none; background: #a13a2c; color: #fff; font-size: 14px; cursor: pointer;">Excluir</button>
-      </div>
-    </div>
-  </div>
-</sc-if>
-
-<sc-if value="{{ confirmHorasExtraAberto }}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; background: rgba(16,38,92,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
-    <div style="background: #fff; border-radius: 14px; padding: 28px; width: 400px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 14px;">
-      <div style="display: flex; gap: 14px; align-items: flex-start;">
-        <div style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: #fdecea; display: flex; align-items: center; justify-content: center;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c1512f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-        </div>
-        <div>
-          <div style="font-size: 17px; font-weight: 700; color: #10265c; margin-bottom: 6px;">Confirmar horas lançadas</div>
-          <div style="font-size: 14px; color: #4b5066; line-height: 1.5;">Tem certeza que vai lançar {{ horasExtraPendente }}h trabalhadas para esse dia? Isso é mais do que o esperado — confira se não foi um erro de digitação antes de confirmar.</div>
-        </div>
-      </div>
-      <div style="display: flex; justify-content: flex-end; gap: 10px;">
-        <button onClick="{{ cancelarHorasExtra }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #d9d9d9; background: #fff; color: #555; font-size: 14px; cursor: pointer;">Não</button>
-        <button onClick="{{ confirmarHorasExtra }}" style="padding: 10px 18px; border-radius: 8px; border: none; background: #c1512f; color: #fff; font-size: 14px; cursor: pointer;">Sim, está correto</button>
-      </div>
-    </div>
-  </div>
-</sc-if>
-
-<sc-if value="{{ duplicataAberta }}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; background: rgba(16,38,92,0.5); display: flex; align-items: center; justify-content: center; z-index: 50;">
-    <div style="background: #fff; border-radius: 14px; padding: 28px; width: 420px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 14px;">
-      <div style="display: flex; gap: 14px; align-items: flex-start;">
-        <div style="flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: #fdecea; display: flex; align-items: center; justify-content: center;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c1512f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"></path>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-        </div>
-        <div>
-          <div style="font-size: 17px; font-weight: 700; color: #10265c; margin-bottom: 6px;">Lançamento duplicado</div>
-          <div style="font-size: 14px; color: #4b5066; line-height: 1.5;">Já existe um lançamento nesse dia com o mesmo Cliente, Contrato, Projeto e Tipo de Tarefa. Pra não duplicar horas, edite o lançamento já existente e ajuste a quantidade de horas nele, em vez de criar um novo.</div>
-        </div>
-      </div>
-      <div style="display: flex; justify-content: flex-end; gap: 10px;">
-        <button onClick="{{ fecharDuplicataAviso }}" style="padding: 10px 18px; border-radius: 8px; border: none; background: #c1512f; color: #fff; font-size: 14px; cursor: pointer;">Entendi</button>
       </div>
     </div>
   </div>
@@ -262,7 +93,6 @@
       <div style="display: flex; gap: 8px; margin-bottom: 12px;">
         <button onClick="{{ selecionarNovoFuncionario }}" style="flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #10265c; background: {{ corPerfilFuncionario }}; color: {{ corTextoPerfilFuncionario }}; font-size: 13px; cursor: pointer;">Funcionário</button>
         <button onClick="{{ selecionarNovoSupervisor }}" style="flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #10265c; background: {{ corPerfilSupervisor }}; color: {{ corTextoPerfilSupervisor }}; font-size: 13px; cursor: pointer;">Supervisor</button>
-        <button onClick="{{ selecionarNovoRH }}" style="flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #10265c; background: {{ corPerfilRH }}; color: {{ corTextoPerfilRH }}; font-size: 13px; cursor: pointer;">RH</button>
       </div>
       <sc-if value="{{ cadastroErro }}" hint-placeholder-val="{{ false }}">
         <div style="color: #a13a2c; font-size: 13px; margin-bottom: 8px;">{{ cadastroErro }}</div>
@@ -317,6 +147,7 @@
         <option value="P">P — Projeto</option>
         <option value="M">M — Monitoramento</option>
         <option value="S">S — Supervisão</option>
+        <option value="V">V — Verificador Independente</option>
       </select>
       <div style="font-size: 13px; color: #555; margin-bottom: 4px;">Projetos deste contrato</div>
       <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
@@ -352,6 +183,7 @@
         <option value="P">P — Projeto</option>
         <option value="M">M — Monitoramento</option>
         <option value="S">S — Supervisão</option>
+        <option value="V">V — Verificador Independente</option>
       </select>
       <div style="font-size: 13px; color: #555; margin-bottom: 4px;">Projetos deste contrato</div>
       <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
@@ -472,7 +304,7 @@
 
     <sc-if value="{{ diaAnteriorPendente }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 14px 18px; border-radius: 10px; background: #fdecea; border: 1px solid #f0b7ae; color: #a13a2c; font-size: 14px; font-weight: 500;">
-        ⚠ Lançamento pendente do dia {{ diaAnteriorFormatado }} (mínimo de {{ horasDiaUsuarioDisplay }}h). Regularize para liberar o preenchimento.
+        ⚠ Lançamento pendente do dia {{ diaAnteriorFormatado }} (mínimo de 8h). Regularize para liberar o preenchimento.
       </div>
     </sc-if>
 
@@ -731,13 +563,9 @@
         <button onClick="{{ abrirCadastroAtividade }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 14px; cursor: pointer;">Cadastrar atividade</button>
         <button onClick="{{ abrirTrocarSenha }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 14px; cursor: pointer;">Trocar senha</button>
       </sc-if>
-      <sc-if value="{{ podeVerDashboards }}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{ abrirDashboards }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 14px; cursor: pointer;">Dashboards</button>
-      </sc-if>
+      <button onClick="{{ abrirDashboards }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 14px; cursor: pointer;">Dashboards</button>
       <button onClick="{{ sair }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 14px; cursor: pointer;">Sair</button>
-      <sc-if value="{{ podeVerDashboards }}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{ voltarParaFuncionario }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 14px; cursor: pointer;">Voltar para o formulário</button>
-      </sc-if>
+      <button onClick="{{ voltarParaFuncionario }}" style="padding: 10px 18px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 14px; cursor: pointer;">Voltar para o formulário</button>
     </div>
   </div>
 
@@ -747,14 +575,8 @@
 
     <div style="border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(16, 38, 92, 0.06); border: 1px solid #e2e2e2;">
       <div style="background: #eef2f9; padding: 14px 20px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; row-gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #c7d1e6;">
-        <div style="font-size: 16px; color: #10265c;">{{ tituloAcumuladoPeriodo }}</div>
-        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-          <select onChange="{{ onMesExportacaoChange }}" style="padding: 8px 10px; border-radius: 8px; border: 1px solid #10265c; background: #fff; color: #10265c; font-size: 13px; cursor: pointer;">
-            <option value="geral" selected="{{ visualizacaoGeral }}">Geral (todos os meses)</option>
-            <sc-for list="{{ mesesExportacaoDisponiveis }}" as="m" hint-placeholder-count="6">
-              <option value="{{ m.valor }}" selected="{{ m.valor === mesExportacaoSelecionado }}">{{ m.label }}</option>
-            </sc-for>
-          </select>
+        <div style="font-size: 16px; color: #10265c;">Acumulado para o período (histórico completo)</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button onClick="{{ supervisorExportExcel }}" style="padding: 8px 14px; border-radius: 8px; border: 1px solid {{ corBotaoExport }}; background: {{ bgBotaoExport }}; color: {{ corTextoExport }}; font-size: 13px; cursor: pointer;">Excel</button>
           <button onClick="{{ supervisorExportPDF }}" style="padding: 8px 14px; border-radius: 8px; border: 1px solid {{ corBotaoExport }}; background: {{ bgBotaoExport }}; color: {{ corTextoExport }}; font-size: 13px; cursor: pointer;">PDF</button>
         </div>
@@ -796,22 +618,7 @@
     <img src="assets/logo-consol.png" alt="Consol Engenheiros Consultores" style="height: 40px; width: auto; margin-bottom: 20px;">
     <div style="font-size: 20px; font-weight: 600; color: #10265c; margin-bottom: 16px;">Entrar</div>
     <input type="email" placeholder="E-mail" value="{{ loginEmail }}" onChange="{{ onLoginEmailChange }}" onKeyDown="{{ onLoginKeyDown }}" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #d9d9d9; border-radius: 8px; font-size: 16px; margin-bottom: 10px;">
-    <div style="position: relative; margin-bottom: 10px;">
-      <sc-if value="{{ mostrarLoginSenha }}" hint-placeholder-val="{{ false }}">
-        <input type="text" placeholder="Senha" value="{{ loginSenha }}" onChange="{{ onLoginSenhaChange }}" onKeyDown="{{ onLoginKeyDown }}" style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border: 1px solid #d9d9d9; border-radius: 8px; font-size: 16px;">
-      </sc-if>
-      <sc-if value="{{ !mostrarLoginSenha }}" hint-placeholder-val="{{ false }}">
-        <input type="password" placeholder="Senha" value="{{ loginSenha }}" onChange="{{ onLoginSenhaChange }}" onKeyDown="{{ onLoginKeyDown }}" style="width: 100%; box-sizing: border-box; padding: 12px 42px 12px 14px; border: 1px solid #d9d9d9; border-radius: 8px; font-size: 16px;">
-      </sc-if>
-      <button type="button" onClick="{{ toggleMostrarLoginSenha }}" title="Mostrar/ocultar senha" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 6px; display: flex; align-items: center; color: #6b7280;">
-        <sc-if value="{{ mostrarLoginSenha }}" hint-placeholder-val="{{ false }}">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-        </sc-if>
-        <sc-if value="{{ !mostrarLoginSenha }}" hint-placeholder-val="{{ false }}">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-        </sc-if>
-      </button>
-    </div>
+    <input type="password" placeholder="Senha" value="{{ loginSenha }}" onChange="{{ onLoginSenhaChange }}" onKeyDown="{{ onLoginKeyDown }}" style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #d9d9d9; border-radius: 8px; font-size: 16px; margin-bottom: 10px;">
     <sc-if value="{{ loginErro }}" hint-placeholder-val="{{ false }}">
       <div style="color: #a13a2c; font-size: 13px; margin-bottom: 10px;">{{ loginErro }}</div>
     </sc-if>
@@ -871,32 +678,6 @@ const CONTRATOS_RAW = [
 
 function clienteChave(item) { return item.cliente === 'CONSOL' ? 'CONSOL' : (item.tipo ? `${item.tipo} ${item.cliente}` : item.cliente); }
 
-// Gera o código de identificação do funcionário: 3 primeiras letras do primeiro nome
-// + 3 últimas letras do último sobrenome (ex: "André Barcelos Guimarães" -> "Andães").
-function gerarCodigoFuncionario(nomeCompleto) {
-  const partes = String(nomeCompleto || '').trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return '';
-  const primeiroNome = partes[0];
-  const ultimoSobrenome = partes[partes.length - 1];
-  return primeiroNome.slice(0, 3) + ultimoSobrenome.slice(-3);
-}
-
-// Verifica se, entre os nomes informados, existe colisão de código gerado.
-// Retorna a lista de nomes envolvidos em duplicidade (vazia se não houver conflito).
-function verificarCodigosDuplicados(nomes) {
-  const porCodigo = {};
-  for (const nome of nomes) {
-    const codigo = gerarCodigoFuncionario(nome);
-    if (!codigo) continue;
-    (porCodigo[codigo] = porCodigo[codigo] || []).push(nome);
-  }
-  const duplicados = [];
-  for (const codigo in porCodigo) {
-    if (porCodigo[codigo].length > 1) duplicados.push({ codigo, nomes: porCodigo[codigo] });
-  }
-  return duplicados;
-}
-
 function ordenarClientes(lista) {
   const ordemGrupo = { P: 0, S: 1, M: 2 };
   const consol = lista.filter((c) => c === 'CONSOL');
@@ -954,26 +735,6 @@ const DEFAULTS_POR_EMAIL = {
     horasGastas: '8', descricao: 'Suporte técnico e geral em informática.',
   },
 };
-// Carga horária diária de cada funcionário. Padrão: 8h/dia.
-// Estagiários (Bernardo e Denise) trabalham 6h/dia (30h semanais) — usado
-// para calcular a META da semana/mês.
-const HORAS_DIA_PADRAO = 8;
-const HORAS_DIA_POR_EMAIL = {
-  'bernardo@consol.eng.br': 6,
-  'denise@consol.eng.br': 6,
-};
-// Mínimo aceito num dia isolado pra não ficar "pendente" — pode ser menor
-// que a meta diária (ex.: estagiário que sai mais cedo pra faculdade em
-// alguns dias e compensa em outro dia da mesma semana). Se um e-mail não
-// estiver aqui, usa a própria meta diária dele como mínimo (comportamento
-// padrão, sem tolerância).
-const HORAS_MIN_DIA_POR_EMAIL = {
-  'bernardo@consol.eng.br': 4,
-  'denise@consol.eng.br': 4,
-};
-// O sistema só tem dados válidos a partir dessa data. Nenhuma trava,
-// contagem de pendência ou calendário deve olhar pra antes disso.
-const DATA_INICIO_SISTEMA = '2026-09-01';
 
 class Component extends DCLogic {
   state = {
@@ -984,13 +745,10 @@ class Component extends DCLogic {
     ultimoRelatorioTimestamp: Number(localStorage.getItem('apropia_ultimo_relatorio')) || null,
     paginaAtual: 'funcionario',
     carregandoAuth: true, usuarioAtual: null,
-    loginEmail: '', loginSenha: '', loginErro: '', loginCarregando: false, mostrarLoginSenha: false,
+    loginEmail: '', loginSenha: '', loginErro: '', loginCarregando: false,
     esqueciSenhaAberto: false, esqueciSenhaEmail: '', esqueciSenhaMsg: '',
-    trocarSenhaAberto: false, novaSenha: '', trocarSenhaMsg: '', trocarSenhaErro: '', mostrarNovaSenha: false,
+    trocarSenhaAberto: false, novaSenha: '', trocarSenhaMsg: '', trocarSenhaErro: '',
     confirmExcluirAberto: false, confirmExcluirLancamento: null,
-    confirmHorasExtraAberto: false, horasExtraPendente: null,
-    duplicataAberta: false,
-    mesExportacaoSelecionado: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`,
     cadastroAberto: false, novoNome: '', novoEmail: '', novoPerfil: 'funcionario', cadastroMsg: '', cadastroErro: '', cadastroCarregando: false, cadastroModo: 'lista',
     usuariosMapa: {}, usuariosLista: [],
     contratosExtras: [], atividadesExtras: [],
@@ -1032,20 +790,11 @@ class Component extends DCLogic {
     const perfilDoc = await this._FB.UsuarioService.buscarPorId(user.uid);
     const usuarioAtual = { uid: user.uid, email: user.email, nome: (perfilDoc && perfilDoc.nome) || user.email, perfil: (perfilDoc && perfilDoc.perfil) || 'funcionario' };
     const defaults = DEFAULTS_POR_EMAIL[usuarioAtual.email];
-    const paginaInicial = usuarioAtual.perfil === 'rh' ? 'supervisor' : 'funcionario';
-    this.setState({ usuarioAtual, carregandoAuth: false, paginaAtual: paginaInicial, ...(defaults || {}) });
+    this.setState({ usuarioAtual, carregandoAuth: false, paginaAtual: 'funcionario', ...(defaults || {}) });
     this._unsubLancamentos = this._FB.LancamentoService.ouvirPorUsuario(user.uid, (lista) => {
       this.setState({ lancamentos: lista.map((l) => ({ ...l, horas: Number(l.horas) })) });
     });
-    // Contratos e atividades: leitura liberada para qualquer usuário logado
-    // (funcionário precisa deles para preencher Cliente/Contrato/Projeto/Tipo de tarefa).
-    this._FB.ContratoService.listarTodos().then((lista) => {
-      this.setState({ contratosExtras: this.deduplicarContratos(lista) });
-    });
-    this._unsubAtividades = this._FB.AtividadeService.ouvirTodos((lista) => {
-      this.setState({ atividadesExtras: lista.map((a) => ({ id: a.id, identificacao: a.identificacaoContrato, codigo: a.codigo, descricao: a.descricao })) });
-    });
-    if (usuarioAtual.perfil === 'supervisor' || usuarioAtual.perfil === 'administrador' || usuarioAtual.perfil === 'rh') {
+    if (usuarioAtual.perfil === 'supervisor' || usuarioAtual.perfil === 'administrador') {
       this._unsubLancamentosTodos = this._FB.LancamentoService.ouvirTodos((lista) => {
         this.setState({ lancamentosTodos: lista.map((l) => ({ ...l, horas: Number(l.horas) })) });
       });
@@ -1054,6 +803,12 @@ class Component extends DCLogic {
         lista.forEach((u) => { mapa[u.id] = u.nome; });
         this.setState({ usuariosMapa: mapa, usuariosLista: lista });
       });
+      this._FB.ContratoService.listarTodos().then((lista) => {
+        this.setState({ contratosExtras: this.deduplicarContratos(lista) });
+      });
+      this._unsubAtividades = this._FB.AtividadeService.ouvirTodos((lista) => {
+        this.setState({ atividadesExtras: lista.map((a) => ({ id: a.id, identificacao: a.identificacaoContrato, codigo: a.codigo, descricao: a.descricao })) });
+      });
     }
   }
 
@@ -1061,7 +816,6 @@ class Component extends DCLogic {
   onLoginSenhaChange = (e) => this.setState({ loginSenha: e.target.value, loginErro: '' });
 
   onLoginKeyDown = (e) => { if (e.key === 'Enter') this.fazerLogin(); };
-  toggleMostrarLoginSenha = () => this.setState({ mostrarLoginSenha: !this.state.mostrarLoginSenha });
 
   fazerLogin = async () => {
     const { loginEmail, loginSenha } = this.state;
@@ -1092,10 +846,9 @@ class Component extends DCLogic {
     }
   };
 
-  abrirTrocarSenha = () => this.setState({ trocarSenhaAberto: true, novaSenha: '', trocarSenhaMsg: '', trocarSenhaErro: '', mostrarNovaSenha: false });
+  abrirTrocarSenha = () => this.setState({ trocarSenhaAberto: true, novaSenha: '', trocarSenhaMsg: '', trocarSenhaErro: '' });
   fecharTrocarSenha = () => this.setState({ trocarSenhaAberto: false });
   onNovaSenhaChange = (e) => this.setState({ novaSenha: e.target.value, trocarSenhaErro: '' });
-  toggleMostrarNovaSenha = () => this.setState({ mostrarNovaSenha: !this.state.mostrarNovaSenha });
   confirmarTrocaSenha = async () => {
     if (this.state.novaSenha.length < 6) { this.setState({ trocarSenhaErro: 'A senha precisa ter ao menos 6 caracteres.' }); return; }
     try {
@@ -1119,7 +872,7 @@ class Component extends DCLogic {
     this.setState({ cadastroCarregando: true, cadastroErro: '', cadastroMsg: '' });
     try {
       await this._FB.criarFuncionario(novoNome, novoEmail, novoPerfil);
-      const rotulo = novoPerfil === 'supervisor' ? 'supervisor' : (novoPerfil === 'rh' ? 'RH' : 'funcionário');
+      const rotulo = novoPerfil === 'supervisor' ? 'supervisor' : 'funcionário';
       this.setState({ cadastroMsg: `${novoNome} cadastrado(a) como ${rotulo}, com senha inicial 123456.`, novoNome: '', novoEmail: '', cadastroCarregando: false, cadastroModo: 'lista' });
     } catch (e) {
       this.setState({ cadastroErro: 'Não foi possível cadastrar (e-mail já em uso ou inválido).', cadastroCarregando: false });
@@ -1169,21 +922,16 @@ class Component extends DCLogic {
   getDiasPendentesMes() {
     const s = this.state;
     const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-    const inicioMesCalc = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-    const inicioSistema = new Date(DATA_INICIO_SISTEMA + 'T00:00:00');
-    const inicioMes = inicioMesCalc < inicioSistema ? inicioSistema : inicioMesCalc;
+    const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     const fim = new Date(hoje); fim.setDate(fim.getDate() - 1);
     let pendentes = 0;
     const cursor = new Date(inicioMes);
-    const feriadosCache = {};
     while (cursor <= fim) {
-      const ano = cursor.getFullYear();
-      if (!feriadosCache[ano]) feriadosCache[ano] = this.getFeriados(ano);
       const diaSemana = cursor.getDay();
-      const iso = cursor.toISOString().slice(0, 10);
-      if (diaSemana !== 0 && diaSemana !== 6 && !feriadosCache[ano].has(iso)) {
+      if (diaSemana !== 0 && diaSemana !== 6) {
+        const iso = cursor.toISOString().slice(0, 10);
         const total = s.lancamentos.filter((l) => l.dia === iso).reduce((a, l) => a + Number(l.horas || 0), 0);
-        if (total < this.getHorasMinDiaUsuario()) pendentes++;
+        if (total < 8) pendentes++;
       }
       cursor.setDate(cursor.getDate() + 1);
     }
@@ -1604,8 +1352,7 @@ class Component extends DCLogic {
       const dow = cursor.getDay();
       if (dow !== 0 && dow !== 6) uteis++;
     }
-    const minCalc = cursor.toISOString().slice(0, 10);
-    return minCalc < DATA_INICIO_SISTEMA ? DATA_INICIO_SISTEMA : minCalc;
+    return cursor.toISOString().slice(0, 10);
   }
   onDiaChange = (e) => {
     const v = e.target.value;
@@ -1637,7 +1384,6 @@ class Component extends DCLogic {
   ehFeria(tipoTarefa) { return (tipoTarefa || '').startsWith('FERIA'); }
 
   onSalvar = async () => {
-    if (this._salvandoLancamento) return;
     const s = this.state;
     const isFeria = this.ehFeria(s.tipoTarefa);
     const camposFaltando = [];
@@ -1660,20 +1406,6 @@ class Component extends DCLogic {
       this.setState({ mensagem: 'A data de fim das férias não pode ser anterior ao início.', mensagemTipo: 'erro' });
       return;
     }
-    if (!isFeria) {
-      const duplicado = s.lancamentos.some((l) =>
-        l.id !== s.editingId &&
-        l.dia === s.diaTrabalho &&
-        l.cliente === s.cliente &&
-        l.contrato === s.contrato &&
-        l.projeto === s.projeto &&
-        l.tipoTarefa === s.tipoTarefa
-      );
-      if (duplicado) {
-        this.setState({ duplicataAberta: true });
-        return;
-      }
-    }
     const horas = isFeria ? 8 : parseFloat(String(s.horasGastas).replace(',', '.'));
     if (isNaN(horas) || horas <= 0) {
       this.setState({ mensagem: 'Horas gastas inválidas.', mensagemTipo: 'erro' });
@@ -1687,17 +1419,6 @@ class Component extends DCLogic {
       this.setState({ mensagem: `Existe lançamento pendente do dia ${this.getDiaAnteriorFormatado()}. Regularize antes de continuar.`, mensagemTipo: 'erro' });
       return;
     }
-    if (!isFeria && horas > this.getHorasDiaUsuario()) {
-      this.setState({ confirmHorasExtraAberto: true, horasExtraPendente: horas });
-      return;
-    }
-    await this.executarSalvamento(horas, isFeria);
-  };
-
-  executarSalvamento = async (horas, isFeria) => {
-    if (this._salvandoLancamento) return;
-    this._salvandoLancamento = true;
-    const s = this.state;
     try {
       if (isFeria && !s.editingId) {
         const dias = [];
@@ -1733,8 +1454,6 @@ class Component extends DCLogic {
       });
     } catch (e) {
       this.setState({ mensagem: 'Erro ao salvar no banco de dados. Tente novamente.', mensagemTipo: 'erro' });
-    } finally {
-      this._salvandoLancamento = false;
     }
   };
 
@@ -1747,15 +1466,6 @@ class Component extends DCLogic {
     await this._FB.HistoricoService.criar({ usuarioId: this.state.usuarioAtual.uid, acao: 'excluir', colecao: 'lancamentos', documentoId: l.id, dadosAntes: l, dadosDepois: null });
     this.setState({ confirmExcluirAberto: false, confirmExcluirLancamento: null });
   };
-
-  cancelarHorasExtra = () => this.setState({ confirmHorasExtraAberto: false, horasExtraPendente: null });
-  confirmarHorasExtra = async () => {
-    const horas = this.state.horasExtraPendente;
-    this.setState({ confirmHorasExtraAberto: false, horasExtraPendente: null });
-    await this.executarSalvamento(horas, false);
-  };
-  fecharDuplicataAviso = () => this.setState({ duplicataAberta: false });
-  onMesExportacaoChange = (e) => this.setState({ mesExportacaoSelecionado: e.target.value });
 
   editarLancamento = (l) => {
     this.setState({
@@ -1775,10 +1485,9 @@ class Component extends DCLogic {
       const d = new Date(hoje);
       d.setDate(d.getDate() - i);
       const iso = d.toISOString().slice(0, 10);
-      if (iso < DATA_INICIO_SISTEMA) continue;
       const totalHoras = this.state.lancamentos.filter((l) => l.dia === iso).reduce((acc, l) => acc + l.horas, 0);
       const label = `${this.diasDaSemana[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-      const ok = totalHoras >= this.getHorasMinDiaUsuario();
+      const ok = totalHoras >= 8;
       const isWeekend = d.getDay() === 0 || d.getDay() === 6;
       dias.push({
         label,
@@ -1811,7 +1520,7 @@ class Component extends DCLogic {
       const iso = cursor.toISOString().slice(0, 10);
       if (cursor.getDay() !== 0 && cursor.getDay() !== 6 && !feriadosCache[ano].has(iso)) {
         const totalHoras = this.state.lancamentos.filter((l) => l.dia === iso).reduce((acc, l) => acc + l.horas, 0);
-        if (totalHoras < this.getHorasMinDiaUsuario()) return new Date(cursor);
+        if (totalHoras < 8) return new Date(cursor);
       }
       cursor.setDate(cursor.getDate() + 1);
     }
@@ -1869,26 +1578,12 @@ class Component extends DCLogic {
   contarDiasUteis(inicio, fim) {
     let count = 0;
     const d = new Date(inicio);
-    const feriadosCache = {};
     while (d <= fim) {
-      const ano = d.getFullYear();
-      if (!feriadosCache[ano]) feriadosCache[ano] = this.getFeriados(ano);
       const dia = d.getDay();
-      const iso = d.toISOString().slice(0, 10);
-      if (dia !== 0 && dia !== 6 && !feriadosCache[ano].has(iso)) count++;
+      if (dia !== 0 && dia !== 6) count++;
       d.setDate(d.getDate() + 1);
     }
     return count;
-  }
-
-  getHorasDiaUsuario(email) {
-    const e = email || (this.state.usuarioAtual && this.state.usuarioAtual.email);
-    return HORAS_DIA_POR_EMAIL[e] || HORAS_DIA_PADRAO;
-  }
-
-  getHorasMinDiaUsuario(email) {
-    const e = email || (this.state.usuarioAtual && this.state.usuarioAtual.email);
-    return HORAS_MIN_DIA_POR_EMAIL[e] || this.getHorasDiaUsuario(e);
   }
 
   getMetaSemana() {
@@ -1897,14 +1592,14 @@ class Component extends DCLogic {
     const inicio = this.getInicioSemana(hoje);
     const fim = new Date(inicio);
     fim.setDate(fim.getDate() + 6);
-    return this.contarDiasUteis(inicio, fim) * this.getHorasDiaUsuario();
+    return this.contarDiasUteis(inicio, fim) * 8;
   }
 
   getMetaMes() {
     const hoje = new Date();
     const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     const fim = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
-    return this.contarDiasUteis(inicio, fim) * this.getHorasDiaUsuario();
+    return this.contarDiasUteis(inicio, fim) * 8;
   }
 
   getHorasTrabalhadasMes() {
@@ -1918,15 +1613,8 @@ class Component extends DCLogic {
   }
 
   getTodosLancamentosFormatados() {
-    const { ano, mes } = this.getAnoMesExportacao();
-    const geral = this.isVisualizacaoGeral();
     const nomeDe = (l) => this.state.usuariosMapa[l.usuarioId] || 'Não informado';
     return [...this.state.lancamentosTodos]
-      .filter((l) => {
-        if (geral) return true;
-        const d = new Date(l.dia + 'T00:00:00');
-        return d.getFullYear() === ano && d.getMonth() === mes;
-      })
       .sort((a, b) => {
         const cmpData = a.dia.localeCompare(b.dia);
         if (cmpData !== 0) return cmpData;
@@ -1934,10 +1622,8 @@ class Component extends DCLogic {
       })
       .map((l) => {
         const d = new Date(l.dia + 'T00:00:00');
-        const nomeFuncionario = this.state.usuariosMapa[l.usuarioId] || 'Não informado';
         return {
-          Codigo: gerarCodigoFuncionario(nomeFuncionario),
-          Funcionario: nomeFuncionario,
+          Funcionario: this.state.usuariosMapa[l.usuarioId] || 'Não informado',
           Cliente: l.cliente,
           Contrato: l.contrato,
           Projeto: l.projeto,
@@ -1950,9 +1636,8 @@ class Component extends DCLogic {
 
   getMesReferenciaTexto() {
     const meses = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
-    if (this.isVisualizacaoGeral()) return 'APROPRIAÇÃO — TODOS OS MESES';
-    const { ano, mes } = this.getAnoMesExportacao();
-    return `APROPRIAÇÃO ${meses[mes]} DE ${ano}`;
+    const hoje = new Date();
+    return `APROPRIAÇÃO ${meses[hoje.getMonth()]} DE ${hoje.getFullYear()}`;
   }
 
   baixarArquivo(conteudo, nome, tipo) {
@@ -1999,64 +1684,25 @@ class Component extends DCLogic {
     if (dados.length === 0) { this.setState({ mensagem: 'Não há lançamentos para exportar.', mensagemTipo: 'erro' }); return; }
     if (!window.XLSX || !window.JSZip) { this.setState({ mensagem: 'Biblioteca de Excel ainda carregando, tente novamente em instantes.', mensagemTipo: 'erro' }); return; }
 
-    const duplicados = verificarCodigosDuplicados(Object.values(this.state.usuariosMapa));
-    if (duplicados.length > 0) {
-      const detalhe = duplicados.map((d) => `"${d.codigo}" (${d.nomes.join(', ')})`).join('; ');
-      this.setState({ mensagem: `Atenção: código de funcionário duplicado — ${detalhe}. A exportação continuou, mas revise os nomes.`, mensagemTipo: 'erro' });
-    }
-
-    const colunas = ['Codigo', 'Funcionario', 'Cliente', 'Contrato', 'Projeto', 'DiaTrabalho', 'HorasTrabalhadas', 'TipoTarefa'];
-    const cabecalhos = ['Código', 'Funcionário', 'Cliente', 'Contrato', 'Projeto', 'Dia Trabalhado', 'Horas Trabalhadas', 'Tipo Tarefa'];
-    const nColunasBase = colunas.length;
-    // Colunas extras: só cabeçalho, sem preenchimento — agrupadas em 2 blocos de 2 colunas cada.
-    const gruposExtras = [
-      { titulo: 'Custos Unitários', subs: ['Sem Encargos', 'Com Encargos'] },
-      { titulo: 'Custo Mensal', subs: ['Sem Encargos', 'Com Encargos'] },
-    ];
-    const nColunasExtras = gruposExtras.reduce((acc, g) => acc + g.subs.length, 0);
-    const nColunas = nColunasBase + nColunasExtras;
-
-    const linhaGrupos = new Array(nColunasBase).fill('');
-    const linhaSubs = new Array(nColunasBase).fill('');
-    gruposExtras.forEach((g) => {
-      linhaGrupos.push(g.titulo, ...new Array(g.subs.length - 1).fill(''));
-      linhaSubs.push(...g.subs);
-    });
-
+    const colunas = ['Funcionario', 'Cliente', 'Contrato', 'Projeto', 'DiaTrabalho', 'HorasTrabalhadas', 'TipoTarefa'];
+    const cabecalhos = ['Funcionário', 'Cliente', 'Contrato', 'Projeto', 'Dia Trabalhado', 'Horas Trabalhadas', 'Tipo Tarefa'];
+    const nColunas = colunas.length;
     const linhas = [
       [this.getMesReferenciaTexto()],
-      [...cabecalhos, ...linhaGrupos.slice(nColunasBase)],
-      linhaSubs,
-      ...dados.map((d) => [...colunas.map((c) => d[c]), ...new Array(nColunasExtras).fill('')]),
+      cabecalhos,
+      ...dados.map((d) => colunas.map((c) => d[c])),
     ];
     const ws = window.XLSX.utils.aoa_to_sheet(linhas);
 
-    ws['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: nColunas - 1 } }, // título
-    ];
-    // Cabeçalhos das colunas base (A-H) ocupam as duas linhas de cabeçalho (mescla vertical).
-    for (let c = 0; c < nColunasBase; c++) {
-      ws['!merges'].push({ s: { r: 1, c }, e: { r: 2, c } });
-    }
-    // Cabeçalhos dos grupos extras mesclados horizontalmente na linha 1.
-    let colAtual = nColunasBase;
-    gruposExtras.forEach((g) => {
-      ws['!merges'].push({ s: { r: 1, c: colAtual }, e: { r: 1, c: colAtual + g.subs.length - 1 } });
-      colAtual += g.subs.length;
+    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: nColunas - 1 } }];
+    ws['!cols'] = colunas.map((c) => {
+      const maiorConteudo = Math.max(
+        c.length,
+        ...dados.map((d) => String(d[c] ?? '').length),
+      );
+      return { wch: Math.max(maiorConteudo + 4, 12) };
     });
-
-    const larguraExtras = gruposExtras.flatMap((g) => g.subs).map((sub) => ({ wch: Math.max(sub.length + 4, 14) }));
-    ws['!cols'] = [
-      ...colunas.map((c) => {
-        const maiorConteudo = Math.max(
-          c.length,
-          ...dados.map((d) => String(d[c] ?? '').length),
-        );
-        return { wch: Math.max(maiorConteudo + 4, 12) };
-      }),
-      ...larguraExtras,
-    ];
-    ws['!rows'] = [{ hpx: 22 }, { hpx: 22 }, { hpx: 22 }];
+    ws['!rows'] = [{ hpx: 22 }, { hpx: 22 }];
 
     const bordaFina = { style: 'thin', color: { rgb: 'BFBFBF' } };
     const bordasTodas = { top: bordaFina, bottom: bordaFina, left: bordaFina, right: bordaFina };
@@ -2078,16 +1724,12 @@ class Component extends DCLogic {
       const refTitulo = window.XLSX.utils.encode_cell({ r: 0, c });
       if (ws[refTitulo]) ws[refTitulo].s = estiloTitulo;
       else ws[refTitulo] = { t: 's', v: '', s: estiloTitulo };
-      const refCabecalho1 = window.XLSX.utils.encode_cell({ r: 1, c });
-      if (ws[refCabecalho1]) ws[refCabecalho1].s = estiloCabecalho;
-      else ws[refCabecalho1] = { t: 's', v: '', s: estiloCabecalho };
-      const refCabecalho2 = window.XLSX.utils.encode_cell({ r: 2, c });
-      if (ws[refCabecalho2]) ws[refCabecalho2].s = estiloCabecalho;
-      else ws[refCabecalho2] = { t: 's', v: '', s: estiloCabecalho };
+      const refCabecalho = window.XLSX.utils.encode_cell({ r: 1, c });
+      if (ws[refCabecalho]) ws[refCabecalho].s = estiloCabecalho;
     }
 
-    for (let r = 3; r < linhas.length; r++) {
-      const par = (r - 3) % 2 === 0;
+    for (let r = 2; r < linhas.length; r++) {
+      const par = (r - 2) % 2 === 0;
       const estiloDado = {
         alignment: { horizontal: 'center', vertical: 'center' },
         border: bordasTodas,
@@ -2096,32 +1738,20 @@ class Component extends DCLogic {
       for (let c = 0; c < nColunas; c++) {
         const ref = window.XLSX.utils.encode_cell({ r, c });
         if (ws[ref]) ws[ref].s = estiloDado;
-        else ws[ref] = { t: 's', v: '', s: estiloDado };
       }
     }
 
     const { ws: ws2, semanas, nomesUsuarios } = this.gerarPlanilhaHorasFunc();
     const ws3 = this.gerarPlanilhaAnalise(semanas, nomesUsuarios);
-    const wsResumo = this.gerarPlanilhaResumoApropriacao();
-    const wsTarefasContrato = this.gerarPlanilhaTarefasPorContrato();
-    const wsDetalhamentoTarefa = this.gerarPlanilhaDetalhamentoTarefa();
-    const wsConferenciaRH = this.gerarPlanilhaConferenciaRH();
 
     const wb = window.XLSX.utils.book_new();
     window.XLSX.utils.book_append_sheet(wb, ws, 'Lançamentos');
-    window.XLSX.utils.book_append_sheet(wb, wsResumo, 'Resumo da Apropriação');
-    window.XLSX.utils.book_append_sheet(wb, wsTarefasContrato, 'Tarefas por Contrato');
-    window.XLSX.utils.book_append_sheet(wb, wsDetalhamentoTarefa, 'Detalhamento por Tarefa');
     window.XLSX.utils.book_append_sheet(wb, ws2, 'HORAS_FUNC.');
     window.XLSX.utils.book_append_sheet(wb, ws3, 'ANÁLISE');
-    window.XLSX.utils.book_append_sheet(wb, wsConferenciaRH, 'Conferência RH');
 
     const arrayBuffer = window.XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
     const zip = await window.JSZip.loadAsync(arrayBuffer);
-    // ANÁLISE é a 6ª aba adicionada ao workbook (Lançamentos, Resumo da Apropriação,
-    // Tarefas por Contrato, Detalhamento por Tarefa, HORAS_FUNC., ANÁLISE, Conferência RH)
-    // — por isso sheet6.xml. Se a ordem das abas mudar, esse número precisa acompanhar.
-    const sheetPath = 'xl/worksheets/sheet6.xml';
+    const sheetPath = 'xl/worksheets/sheet3.xml';
     const sheetXml = await zip.file(sheetPath).async('string');
     const dataValidationXml = '<dataValidations count="1"><dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="B2"><formula1>\'HORAS_FUNC.\'!$C$2:$G$2</formula1></dataValidation></dataValidations>';
     const ancoras = ['<hyperlinks', '<printOptions', '<pageMargins', '<pageSetup', '<headerFooter', '<rowBreaks', '<colBreaks', '<customProperties', '<cellWatches', '<ignoredErrors', '<smartTags', '<drawing', '</worksheet>'];
@@ -2138,8 +1768,7 @@ class Component extends DCLogic {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    const { ano: anoArq, mes: mesArq } = this.getAnoMesExportacao();
-    a.download = `apropiacao_horas_${String(mesArq + 1).padStart(2, '0')}-${anoArq}.xlsx`;
+    a.download = 'apropiacao_horas.xlsx';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -2152,53 +1781,10 @@ class Component extends DCLogic {
     return new Set(fixos[ano] || fixos[2026]);
   }
 
-  getAnoMesExportacao() {
-    const hoje = new Date();
-    if (this.isVisualizacaoGeral()) return { ano: hoje.getFullYear(), mes: hoje.getMonth() };
-    const [anoStr, mesStr] = (this.state.mesExportacaoSelecionado || '').split('-');
-    const ano = Number(anoStr);
-    const mes = Number(mesStr) - 1; // 0-indexed, igual Date.getMonth()
-    if (!ano || Number.isNaN(mes)) return { ano: hoje.getFullYear(), mes: hoje.getMonth() };
-    return { ano, mes };
-  }
-
-  isVisualizacaoGeral() {
-    return this.state.mesExportacaoSelecionado === 'geral';
-  }
-
-  selecionarVisualizacaoGeral = () => this.setState({ mesExportacaoSelecionado: 'geral' });
-
-  getMesesExportacaoDisponiveis() {
-    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-    const [anoIni, mesIni] = DATA_INICIO_SISTEMA.split('-').map(Number); // mesIni 1-indexed
-    const hoje = new Date();
-    const opcoes = [];
-    let ano = hoje.getFullYear();
-    let mes = hoje.getMonth() + 1; // 1-indexed
-    while (ano > anoIni || (ano === anoIni && mes >= mesIni)) {
-      const valor = `${ano}-${String(mes).padStart(2, '0')}`;
-      opcoes.push({ valor, label: `${meses[mes - 1]}/${ano}` });
-      mes--;
-      if (mes === 0) { mes = 12; ano--; }
-    }
-    return opcoes;
-  }
-
-  // Nomes de funcionários para as planilhas de exportação (uma linha por
-  // funcionário), excluindo o perfil RH: quem tem perfil RH não preenche
-  // o formulário de lançamento, então não deve aparecer como uma linha
-  // vazia/zerada nessas planilhas.
-  obterNomesFuncionariosExportacao() {
-    const idsRH = new Set(this.state.usuariosLista.filter((u) => u.perfil === 'rh').map((u) => u.id));
-    return [...new Set(
-      Object.entries(this.state.usuariosMapa)
-        .filter(([id]) => !idsRH.has(id))
-        .map(([, nome]) => nome)
-    )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  }
-
   gerarPlanilhaHorasFunc() {
-    const { ano, mes } = this.getAnoMesExportacao();
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = hoje.getMonth();
     const primeiroDia = new Date(ano, mes, 1);
     const ultimoDia = new Date(ano, mes + 1, 0);
     const feriados = this.getFeriados(ano);
@@ -2228,7 +1814,7 @@ class Component extends DCLogic {
     const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
     const rotulos = semanas.map((s, i) => `SEMANA ${i + 1} (${fmt(s.inicio)} a ${fmt(s.fim)})`);
 
-    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
+    const nomesUsuarios = [...new Set(Object.values(this.state.usuariosMapa))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     const lancamentosMes = this.state.lancamentosTodos.filter((l) => {
       const d = new Date(l.dia + 'T00:00:00');
       return d.getFullYear() === ano && d.getMonth() === mes;
@@ -2258,11 +1844,6 @@ class Component extends DCLogic {
       });
       return { numero: idx + 1, nome, totais };
     });
-    // carga horária diária por nome (estagiários têm meta menor)
-    const horasDiaPorNome = {};
-    this.state.usuariosLista.forEach((u) => {
-      horasDiaPorNome[u.nome] = HORAS_DIA_POR_EMAIL[u.email] || HORAS_DIA_PADRAO;
-    });
 
     const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
     const tituloMes = `Apropriação ${meses[mes]} de ${ano}`;
@@ -2275,7 +1856,6 @@ class Component extends DCLogic {
     ];
     const ws = window.XLSX.utils.aoa_to_sheet(linhas);
     ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: nColunas - 1 } }];
-    ws['!rows'] = [{ hpx: 22 }, { hpx: 22 }];
     ws['!cols'] = [
       { wch: 5 },
       { wch: 28 },
@@ -2286,13 +1866,13 @@ class Component extends DCLogic {
     const bordasTodas = { top: bordaFina, bottom: bordaFina, left: bordaFina, right: bordaFina };
     const estiloTitulo = {
       font: { name: 'Arial', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: 'B5493A' } },
+      fill: { fgColor: { rgb: '10265C' } },
       alignment: { horizontal: 'center', vertical: 'center' },
       border: bordasTodas,
     };
     const estiloCabecalho = {
       font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: '10265C' } },
+      fill: { fgColor: { rgb: 'B5493A' } },
       alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
       border: bordasTodas,
     };
@@ -2310,15 +1890,10 @@ class Component extends DCLogic {
         if (!ws[ref]) continue;
         const idxSemana = c - 2;
         const ehTotal = idxSemana >= 0;
-        const nomeLinha = linhasDados[r - 2] ? linhasDados[r - 2].nome : null;
-        const horasDiaLinha = (nomeLinha && horasDiaPorNome[nomeLinha]) || HORAS_DIA_PADRAO;
-        const metaSemana = ehTotal ? diasUteisSemana[idxSemana] * horasDiaLinha : null;
-        const valorNumerico = Number(ws[ref].v);
-        const valorAbaixo = ehTotal && valorNumerico < metaSemana;
-        const valorAcima = ehTotal && valorNumerico > metaSemana;
-        const corValor = valorAbaixo ? 'C00000' : (valorAcima ? '1F4E99' : '000000');
+        const metaSemana = ehTotal ? diasUteisSemana[idxSemana] * 8 : null;
+        const valorErrado = ehTotal && Number(ws[ref].v) !== metaSemana;
         ws[ref].s = {
-          font: { name: 'Arial', sz: 11, color: { rgb: corValor }, bold: valorAbaixo || valorAcima },
+          font: { name: 'Arial', sz: 11, color: { rgb: valorErrado ? 'C00000' : '000000' }, bold: valorErrado },
           fill: { fgColor: { rgb: par ? 'F2F2F2' : 'FFFFFF' } },
           alignment: { horizontal: 'center', vertical: 'center' },
           border: bordasTodas,
@@ -2329,7 +1904,9 @@ class Component extends DCLogic {
   }
 
   gerarPlanilhaAnalise(semanas, nomesUsuarios) {
-    const { ano, mes } = this.getAnoMesExportacao();
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = hoje.getMonth();
     const feriados = this.getFeriados(ano);
     const lancamentosMes = this.state.lancamentosTodos.filter((l) => {
       const d = new Date(l.dia + 'T00:00:00');
@@ -2379,7 +1956,6 @@ class Component extends DCLogic {
     const nColunas = 2;
     const ws = window.XLSX.utils.aoa_to_sheet(linhas);
     ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: colHelperFim } }];
-    ws['!rows'] = [{ hpx: 22 }, { hpx: 22 }, { hpx: 22 }];
     ws['!cols'] = [
       { wch: 28 }, { wch: 45 }, { wch: 2, hidden: true },
       ...rotulos.map((r) => ({ wch: Math.max(r.length + 2, 24), hidden: true })),
@@ -2394,13 +1970,13 @@ class Component extends DCLogic {
     const bordasTodas = { top: bordaFina, bottom: bordaFina, left: bordaFina, right: bordaFina };
     const estiloTitulo = {
       font: { name: 'Arial', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: 'B5493A' } },
+      fill: { fgColor: { rgb: '10265C' } },
       alignment: { horizontal: 'center', vertical: 'center' },
       border: bordasTodas,
     };
     const estiloCabecalho = {
       font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: '10265C' } },
+      fill: { fgColor: { rgb: 'B5493A' } },
       alignment: { horizontal: 'center', vertical: 'center' },
       border: bordasTodas,
     };
@@ -2440,464 +2016,12 @@ class Component extends DCLogic {
     return ws;
   }
 
-  gerarPlanilhaResumoApropriacao() {
-    const { ano, mes } = this.getAnoMesExportacao();
-    const feriados = this.getFeriados(ano);
-    const primeiroDia = new Date(ano, mes, 1);
-    const ultimoDia = new Date(ano, mes + 1, 0);
-    const lancamentosMes = this.state.lancamentosTodos.filter((l) => {
-      const d = new Date(l.dia + 'T00:00:00');
-      return d.getFullYear() === ano && d.getMonth() === mes;
-    });
-
-    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
-
-    // contratos distintos com lançamento no mês; CONSOL sempre por último
-    const contratosSet = new Set(lancamentosMes.map((l) => l.contrato).filter(Boolean));
-    const contratos = [...contratosSet].filter((c) => c !== 'CONSOL').sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    if (contratosSet.has('CONSOL')) contratos.push('CONSOL');
-
-    const linhasDados = nomesUsuarios.map((nome) => {
-      const doFuncionario = lancamentosMes.filter((l) => (this.state.usuariosMapa[l.usuarioId] || '') === nome);
-      const valores = contratos.map((c) => doFuncionario.filter((l) => l.contrato === c).reduce((a, l) => a + (Number(l.horas) || 0), 0));
-      const total = valores.reduce((a, v) => a + v, 0);
-      return { codigo: gerarCodigoFuncionario(nome), nome, total, valores };
-    }).filter((l) => l.total > 0);
-
-    const totaisPorContrato = contratos.map((c, idx) => linhasDados.reduce((a, l) => a + l.valores[idx], 0));
-    const totalGeral = totaisPorContrato.reduce((a, v) => a + v, 0);
-
-    let diasUteisMes = 0;
-    {
-      const c = new Date(primeiroDia);
-      while (c <= ultimoDia) {
-        const iso = c.toISOString().slice(0, 10);
-        if (c.getDay() !== 0 && c.getDay() !== 6 && !feriados.has(iso)) diasUteisMes++;
-        c.setDate(c.getDate() + 1);
-      }
-    }
-    const horasUteisMes = diasUteisMes * HORAS_DIA_PADRAO;
-
-    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-    const tituloMes = `${meses[mes]}/${ano}`;
-
-    const cabecalhos = ['Código', 'Colaborador', 'Total de Horas', ...contratos];
-    const nColunas = cabecalhos.length;
-
-    const linhaTotalIdx = 3 + linhasDados.length;
-    const linhaPctIdx = linhaTotalIdx + 1;
-
-    const linhas = [
-      ['Resumo da Apropriação da Equipe Técnica e Comercial'],
-      ['Mês:', tituloMes, '', '', 'Horas úteis no mês:', horasUteisMes],
-      cabecalhos,
-      ...linhasDados.map((l) => [l.codigo, l.nome, l.total, ...l.valores]),
-      ['TOTAL', '', totalGeral, ...totaisPorContrato],
-      ['% POR PROJETO', '', '100%', ...totaisPorContrato.map((v) => (totalGeral > 0 ? `${((v / totalGeral) * 100).toFixed(1)}%` : '0%'))],
-    ];
-    const ws = window.XLSX.utils.aoa_to_sheet(linhas);
-    ws['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: nColunas - 1 } },
-      { s: { r: linhaTotalIdx, c: 0 }, e: { r: linhaTotalIdx, c: 1 } },
-      { s: { r: linhaPctIdx, c: 0 }, e: { r: linhaPctIdx, c: 1 } },
-    ];
-    ws['!rows'] = [{ hpx: 22 }, { hpx: 22 }, { hpx: 22 }];
-    ws['!cols'] = [
-      { wch: Math.max('Código'.length, ...linhasDados.map((l) => String(l.codigo).length)) + 4 },
-      { wch: Math.max('Colaborador'.length, ...linhasDados.map((l) => String(l.nome).length)) + 4 },
-      { wch: Math.max('Total de Horas'.length, ...linhasDados.map((l) => String(l.total).length)) + 4 },
-      ...contratos.map((c, idx) => ({
-        wch: Math.max(c.length, ...linhasDados.map((l) => String(l.valores[idx]).length)) + 4,
-      })),
-    ];
-
-    const bordaFina = { style: 'thin', color: { rgb: 'BFBFBF' } };
-    const bordasTodas = { top: bordaFina, bottom: bordaFina, left: bordaFina, right: bordaFina };
-    const estiloTitulo = {
-      font: { name: 'Arial', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: 'B5493A' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-    const estiloMesLabel = {
-      font: { name: 'Arial', sz: 11, bold: true, color: { rgb: '10265C' } },
-      border: bordasTodas,
-    };
-    const estiloCabecalho = {
-      font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: '10265C' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-    const estiloTotal = {
-      font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: '10265C' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-    const estiloPercentual = {
-      font: { name: 'Arial', sz: 10, italic: true, color: { rgb: '6B6B6B' } },
-      fill: { fgColor: { rgb: 'FFFFFF' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-
-    for (let c = 0; c < nColunas; c++) {
-      const refTitulo = window.XLSX.utils.encode_cell({ r: 0, c });
-      if (ws[refTitulo]) ws[refTitulo].s = estiloTitulo;
-      else ws[refTitulo] = { t: 's', v: '', s: estiloTitulo };
-      const refCabecalho = window.XLSX.utils.encode_cell({ r: 2, c });
-      if (ws[refCabecalho]) ws[refCabecalho].s = estiloCabecalho;
-      else ws[refCabecalho] = { t: 's', v: '', s: estiloCabecalho };
-    }
-    ['A2', 'B2', 'E2', 'F2'].forEach((ref) => { if (ws[ref]) ws[ref].s = estiloMesLabel; });
-
-    for (let r = 3; r < linhaTotalIdx; r++) {
-      const par = (r - 3) % 2 === 0;
-      for (let c = 0; c < nColunas; c++) {
-        const ref = window.XLSX.utils.encode_cell({ r, c });
-        if (!ws[ref]) continue;
-        ws[ref].s = {
-          font: { name: 'Arial', sz: 11, color: { rgb: '000000' }, bold: c === 0 },
-          fill: { fgColor: { rgb: par ? 'F2F2F2' : 'FFFFFF' } },
-          alignment: { horizontal: c === 1 ? 'left' : 'center', vertical: 'center' },
-          border: bordasTodas,
-        };
-      }
-    }
-    for (let c = 0; c < nColunas; c++) {
-      const refT = window.XLSX.utils.encode_cell({ r: linhaTotalIdx, c });
-      if (ws[refT]) ws[refT].s = estiloTotal;
-      else ws[refT] = { t: 's', v: '', s: estiloTotal };
-      const refP = window.XLSX.utils.encode_cell({ r: linhaPctIdx, c });
-      if (ws[refP]) ws[refP].s = estiloPercentual;
-      else ws[refP] = { t: 's', v: '', s: estiloPercentual };
-    }
-
-    return ws;
-  }
-
-  gerarPlanilhaTarefasPorContrato() {
-    const { ano, mes } = this.getAnoMesExportacao();
-    const lancamentosMes = this.state.lancamentosTodos.filter((l) => {
-      const d = new Date(l.dia + 'T00:00:00');
-      return d.getFullYear() === ano && d.getMonth() === mes;
-    });
-
-    const contratosSet = new Set(lancamentosMes.map((l) => l.contrato).filter(Boolean));
-    const contratos = [...contratosSet].filter((c) => c !== 'CONSOL').sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    if (contratosSet.has('CONSOL')) contratos.push('CONSOL');
-
-    const nColunas = 4;
-    const linhas = [['Tarefas por Contrato']];
-    const tiposLinha = []; // 'contrato' | 'dado' | 'total', em paralelo com `linhas` (a partir da linha 1)
-
-    contratos.forEach((contrato) => {
-      const doContrato = lancamentosMes.filter((l) => l.contrato === contrato);
-      const porTarefa = {};
-      doContrato.forEach((l) => {
-        const t = l.tipoTarefa || '(sem tipo)';
-        porTarefa[t] = (porTarefa[t] || 0) + (Number(l.horas) || 0);
-      });
-      const ordenadas = Object.entries(porTarefa).sort((a, b) => b[1] - a[1]);
-      const totalContrato = ordenadas.reduce((a, [, h]) => a + h, 0);
-
-      linhas.push([`Contrato ${contrato}`, 'Tipo de Tarefa', 'Horas', '%']);
-      tiposLinha.push('contrato');
-      ordenadas.forEach(([tarefa, horas]) => {
-        linhas.push(['', tarefa, horas, totalContrato > 0 ? `${((horas / totalContrato) * 100).toFixed(1)}%` : '0%']);
-        tiposLinha.push('dado');
-      });
-      linhas.push(['', `Total ${contrato}`, totalContrato, '100%']);
-      tiposLinha.push('total');
-    });
-
-    const ws = window.XLSX.utils.aoa_to_sheet(linhas);
-    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: nColunas - 1 } }];
-    const alturasLinhas = [{ hpx: 22 }];
-    tiposLinha.forEach((tipo) => { alturasLinhas.push(tipo === 'contrato' ? { hpx: 22 } : {}); });
-    ws['!rows'] = alturasLinhas;
-    ws['!cols'] = [0, 1, 2, 3].map((c) => ({
-      wch: Math.max(...linhas.slice(1).map((row) => String(row[c] ?? '').length)) + 4,
-    }));
-
-    const bordaFina = { style: 'thin', color: { rgb: 'BFBFBF' } };
-    const bordasTodas = { top: bordaFina, bottom: bordaFina, left: bordaFina, right: bordaFina };
-    const estiloTitulo = {
-      font: { name: 'Arial', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: 'B5493A' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-    const estiloTotal = {
-      font: { name: 'Arial', sz: 11, bold: true, color: { rgb: '000000' } },
-      fill: { fgColor: { rgb: 'FFFFFF' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-
-    for (let c = 0; c < nColunas; c++) {
-      const refTitulo = window.XLSX.utils.encode_cell({ r: 0, c });
-      if (ws[refTitulo]) ws[refTitulo].s = estiloTitulo;
-      else ws[refTitulo] = { t: 's', v: '', s: estiloTitulo };
-    }
-
-    let parIdx = 0;
-    tiposLinha.forEach((tipo, i) => {
-      const r = i + 1;
-      for (let c = 0; c < nColunas; c++) {
-        const ref = window.XLSX.utils.encode_cell({ r, c });
-        if (!ws[ref]) ws[ref] = { t: 's', v: '' };
-        if (tipo === 'contrato') {
-          ws[ref].s = {
-            font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-            fill: { fgColor: { rgb: '10265C' } },
-            alignment: { horizontal: c === 0 ? 'left' : 'center', vertical: 'center' },
-            border: bordasTodas,
-          };
-        } else if (tipo === 'total') {
-          ws[ref].s = estiloTotal;
-        } else {
-          const par = parIdx % 2 === 0;
-          ws[ref].s = {
-            font: { name: 'Arial', sz: 11, color: { rgb: '000000' } },
-            fill: { fgColor: { rgb: par ? 'F2F2F2' : 'FFFFFF' } },
-            alignment: { horizontal: c === 1 ? 'left' : 'center', vertical: 'center' },
-            border: bordasTodas,
-          };
-        }
-      }
-      parIdx = tipo === 'dado' ? parIdx + 1 : 0;
-    });
-
-    return ws;
-  }
-
-  gerarPlanilhaDetalhamentoTarefa() {
-    const { ano, mes } = this.getAnoMesExportacao();
-    const lancamentosMes = this.state.lancamentosTodos.filter((l) => {
-      const d = new Date(l.dia + 'T00:00:00');
-      return d.getFullYear() === ano && d.getMonth() === mes;
-    });
-    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
-
-    const nColunas = 4;
-    const linhas = [['Detalhamento de Horas por Tarefa']];
-    const tiposLinha = []; // 'nome' | 'dado' | 'subtotal'
-    const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: nColunas - 1 } }];
-
-    nomesUsuarios.forEach((nome) => {
-      const doFuncionario = lancamentosMes.filter((l) => (this.state.usuariosMapa[l.usuarioId] || '') === nome);
-      if (doFuncionario.length === 0) return;
-
-      linhas.push([nome, 'Contrato', 'Tipo de Tarefa', 'Horas']);
-      tiposLinha.push('nome');
-
-      const contratosSet = new Set(doFuncionario.map((l) => l.contrato).filter(Boolean));
-      const contratos = [...contratosSet].filter((c) => c !== 'CONSOL').sort((a, b) => a.localeCompare(b, 'pt-BR'));
-      if (contratosSet.has('CONSOL')) contratos.push('CONSOL');
-
-      contratos.forEach((contrato) => {
-        const doContrato = doFuncionario.filter((l) => l.contrato === contrato);
-        const porTarefa = {};
-        doContrato.forEach((l) => {
-          const t = l.tipoTarefa || '(sem tipo)';
-          porTarefa[t] = (porTarefa[t] || 0) + (Number(l.horas) || 0);
-        });
-        const ordenadas = Object.entries(porTarefa).sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
-        const totalContrato = ordenadas.reduce((a, [, h]) => a + h, 0);
-        ordenadas.forEach(([tarefa, horas]) => {
-          linhas.push(['', contrato, tarefa, horas]);
-          tiposLinha.push('dado');
-        });
-        const rSubtotal = linhas.length;
-        linhas.push(['', `Subtotal ${contrato}`, '', totalContrato]);
-        tiposLinha.push('subtotal');
-        merges.push({ s: { r: rSubtotal, c: 1 }, e: { r: rSubtotal, c: 2 } });
-      });
-    });
-
-    const ws = window.XLSX.utils.aoa_to_sheet(linhas);
-    ws['!merges'] = merges;
-    const alturasLinhas = [{ hpx: 22 }];
-    tiposLinha.forEach((tipo) => { alturasLinhas.push(tipo === 'nome' ? { hpx: 22 } : {}); });
-    ws['!rows'] = alturasLinhas;
-    ws['!cols'] = [0, 1, 2, 3].map((c) => ({
-      wch: Math.max(...linhas.slice(1).map((row) => String(row[c] ?? '').length)) + 4,
-    }));
-
-    const bordaFina = { style: 'thin', color: { rgb: 'BFBFBF' } };
-    const bordasTodas = { top: bordaFina, bottom: bordaFina, left: bordaFina, right: bordaFina };
-    const estiloTitulo = {
-      font: { name: 'Arial', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: 'B5493A' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-    const estiloSubtotal = {
-      font: { name: 'Arial', sz: 11, bold: true, color: { rgb: '000000' } },
-      fill: { fgColor: { rgb: 'FFFFFF' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-
-    for (let c = 0; c < nColunas; c++) {
-      const refTitulo = window.XLSX.utils.encode_cell({ r: 0, c });
-      if (ws[refTitulo]) ws[refTitulo].s = estiloTitulo;
-      else ws[refTitulo] = { t: 's', v: '', s: estiloTitulo };
-    }
-
-    let parIdx = 0;
-    tiposLinha.forEach((tipo, i) => {
-      const r = i + 1;
-      for (let c = 0; c < nColunas; c++) {
-        const ref = window.XLSX.utils.encode_cell({ r, c });
-        if (!ws[ref]) ws[ref] = { t: 's', v: '' };
-        if (tipo === 'nome') {
-          ws[ref].s = {
-            font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-            fill: { fgColor: { rgb: '10265C' } },
-            alignment: { horizontal: c === 0 ? 'left' : 'center', vertical: 'center' },
-            border: bordasTodas,
-          };
-        } else if (tipo === 'subtotal') {
-          ws[ref].s = estiloSubtotal;
-        } else {
-          const par = parIdx % 2 === 0;
-          ws[ref].s = {
-            font: { name: 'Arial', sz: 11, color: { rgb: '000000' } },
-            fill: { fgColor: { rgb: par ? 'F2F2F2' : 'FFFFFF' } },
-            alignment: { horizontal: c === 2 ? 'left' : 'center', vertical: 'center' },
-            border: bordasTodas,
-          };
-        }
-      }
-      parIdx = tipo === 'dado' ? parIdx + 1 : 0;
-    });
-
-    return ws;
-  }
-
-  gerarPlanilhaConferenciaRH() {
-    const { ano, mes } = this.getAnoMesExportacao();
-    const feriados = this.getFeriados(ano);
-    const primeiroDia = new Date(ano, mes, 1);
-    const ultimoDia = new Date(ano, mes + 1, 0);
-    const lancamentosMes = this.state.lancamentosTodos.filter((l) => {
-      const d = new Date(l.dia + 'T00:00:00');
-      return d.getFullYear() === ano && d.getMonth() === mes;
-    });
-    const nomesUsuarios = this.obterNomesFuncionariosExportacao();
-
-    let diasUteisMes = 0;
-    {
-      const c = new Date(primeiroDia);
-      while (c <= ultimoDia) {
-        const iso = c.toISOString().slice(0, 10);
-        if (c.getDay() !== 0 && c.getDay() !== 6 && !feriados.has(iso)) diasUteisMes++;
-        c.setDate(c.getDate() + 1);
-      }
-    }
-
-    const somaPorTipo = (lista, prefixo) => lista
-      .filter((l) => (l.tipoTarefa || '').startsWith(prefixo))
-      .reduce((a, l) => a + (Number(l.horas) || 0), 0);
-
-    const linhasDados = nomesUsuarios.map((nome) => {
-      const doFuncionario = lancamentosMes.filter((l) => (this.state.usuariosMapa[l.usuarioId] || '') === nome);
-      if (doFuncionario.length === 0) return null;
-      const rfjve = somaPorTipo(doFuncionario, 'RFJVE');
-      const atest = somaPorTipo(doFuncionario, 'ATEST');
-      const falta = somaPorTipo(doFuncionario, 'FALTA');
-      const feria = somaPorTipo(doFuncionario, 'FERIA');
-      const horasTrabalhadas = doFuncionario.reduce((a, l) => a + (Number(l.horas) || 0), 0);
-      const usuario = this.state.usuariosLista.find((u) => u.nome === nome);
-      const horasDia = usuario ? (HORAS_DIA_POR_EMAIL[usuario.email] || HORAS_DIA_PADRAO) : HORAS_DIA_PADRAO;
-      const metaMensal = diasUteisMes * horasDia;
-      const diff = horasTrabalhadas - metaMensal;
-      return { nome, rfjve, atest, falta, feria, diff };
-    }).filter(Boolean);
-
-    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-    const tituloMes = `Conferência RH — Faltas, Atestados, Férias e Horas Extras — ${meses[mes]}/${ano}`;
-    const cabecalhos = ['Colaborador', 'Falta Justificada p/ Chefia (RFJVE)', 'Falta Justificada por Atestado (ATEST)', 'Falta Não Justificada (FALTA)', 'Férias do Colaborador (FÉRIA)', 'Hora Extra'];
-    const nColunas = cabecalhos.length;
-    const fmt = (v) => (v > 0 ? v : '-');
-
-    const linhas = [
-      [tituloMes],
-      cabecalhos,
-      ...linhasDados.map((l) => [l.nome, fmt(l.rfjve), fmt(l.atest), fmt(l.falta), fmt(l.feria), l.diff === 0 ? '-' : l.diff]),
-    ];
-    const ws = window.XLSX.utils.aoa_to_sheet(linhas);
-    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: nColunas - 1 } }];
-    ws['!rows'] = [{ hpx: 22 }, { hpx: 22 }];
-    ws['!cols'] = cabecalhos.map((_, c) => ({
-      wch: Math.max(...linhas.slice(1).map((row) => String(row[c] ?? '').length)) + 4,
-    }));
-
-    const bordaFina = { style: 'thin', color: { rgb: 'BFBFBF' } };
-    const bordasTodas = { top: bordaFina, bottom: bordaFina, left: bordaFina, right: bordaFina };
-    const estiloTitulo = {
-      font: { name: 'Arial', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: 'B5493A' } },
-      alignment: { horizontal: 'center', vertical: 'center' },
-      border: bordasTodas,
-    };
-    const estiloCabecalho = {
-      font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
-      fill: { fgColor: { rgb: '10265C' } },
-      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
-      border: bordasTodas,
-    };
-
-    for (let c = 0; c < nColunas; c++) {
-      const refTitulo = window.XLSX.utils.encode_cell({ r: 0, c });
-      if (ws[refTitulo]) ws[refTitulo].s = estiloTitulo;
-      else ws[refTitulo] = { t: 's', v: '', s: estiloTitulo };
-      const refCabecalho = window.XLSX.utils.encode_cell({ r: 1, c });
-      if (ws[refCabecalho]) ws[refCabecalho].s = estiloCabecalho;
-    }
-    for (let r = 2; r < linhas.length; r++) {
-      const par = (r - 2) % 2 === 0;
-      const diffLinha = linhasDados[r - 2] ? linhasDados[r - 2].diff : 0;
-      for (let c = 0; c < nColunas; c++) {
-        const ref = window.XLSX.utils.encode_cell({ r, c });
-        if (!ws[ref]) continue;
-        const ehHoraExtra = c === nColunas - 1;
-        ws[ref].s = {
-          font: { name: 'Arial', sz: 11, color: { rgb: ehHoraExtra && diffLinha < 0 ? 'C00000' : '000000' }, bold: c === 0 || (ehHoraExtra && diffLinha !== 0) },
-          fill: { fgColor: { rgb: par ? 'F2F2F2' : 'FFFFFF' } },
-          alignment: { horizontal: c === 0 ? 'left' : 'center', vertical: 'center' },
-          border: bordasTodas,
-        };
-      }
-    }
-
-    return ws;
-  }
-
   exportarPDF = () => {
     const dados = this.getTodosLancamentosFormatados();
     if (dados.length === 0) { this.setState({ mensagem: 'Não há lançamentos para exportar.', mensagemTipo: 'erro' }); return; }
-    const duplicados = verificarCodigosDuplicados(Object.values(this.state.usuariosMapa));
-    if (duplicados.length > 0) {
-      const detalhe = duplicados.map((d) => `"${d.codigo}" (${d.nomes.join(', ')})`).join('; ');
-      this.setState({ mensagem: `Atenção: código de funcionário duplicado — ${detalhe}. A exportação continuou, mas revise os nomes.`, mensagemTipo: 'erro' });
-    }
-    const colunas = ['Codigo', 'Funcionario', 'Cliente', 'Contrato', 'Projeto', 'DiaTrabalho', 'HorasTrabalhadas', 'TipoTarefa'];
-    const cabecalhos = ['Código', 'Funcionário', 'Cliente', 'Contrato', 'Projeto', 'Dia Trabalhado', 'Horas Trabalhadas', 'Tipo Tarefa'];
-    const gruposExtras = [
-      { titulo: 'Custos Unitários', subs: ['Sem Encargos', 'Com Encargos'] },
-      { titulo: 'Custo Mensal', subs: ['Sem Encargos', 'Com Encargos'] },
-    ];
-    const nColunasExtras = gruposExtras.reduce((acc, g) => acc + g.subs.length, 0);
-    const thBase = 'padding:6px 8px;border:1px solid #bfbfbf;background:#b5493a;color:#fff;font-size:11px;text-align:center;vertical-align:middle;word-break:break-word;font-weight:bold;';
-    const linhaHeader1 = cabecalhos.map((c) => `<th rowspan="2" style="${thBase}">${c}</th>`).join('')
-      + gruposExtras.map((g) => `<th colspan="${g.subs.length}" style="${thBase}">${g.titulo}</th>`).join('');
-    const linhaHeader2 = gruposExtras.flatMap((g) => g.subs).map((s) => `<th style="${thBase}">${s}</th>`).join('');
-    const tdExtras = new Array(nColunasExtras).fill('<td style="padding:6px 8px;border:1px solid #bfbfbf;font-size:11px;text-align:center;vertical-align:middle;"></td>').join('');
-    const linhas = dados.map((d, i) => `<tr style="background:${i % 2 === 0 ? '#f2f2f2' : '#ffffff'};">${colunas.map((c) => `<td style="padding:6px 8px;border:1px solid #bfbfbf;font-size:11px;text-align:center;vertical-align:middle;word-break:break-word;">${d[c] ?? ''}</td>`).join('')}${tdExtras}</tr>`).join('');
+    const colunas = ['Funcionario', 'Cliente', 'Contrato', 'Projeto', 'DiaTrabalho', 'HorasTrabalhadas', 'TipoTarefa'];
+    const cabecalhos = ['Funcionário', 'Cliente', 'Contrato', 'Projeto', 'Dia Trabalhado', 'Horas Trabalhadas', 'Tipo Tarefa'];
+    const linhas = dados.map((d, i) => `<tr style="background:${i % 2 === 0 ? '#f2f2f2' : '#ffffff'};">${colunas.map((c) => `<td style="padding:6px 8px;border:1px solid #bfbfbf;font-size:11px;text-align:center;vertical-align:middle;word-break:break-word;">${d[c] ?? ''}</td>`).join('')}</tr>`).join('');
     const html = `<html><head><meta charset="utf-8"><title>Apropriação de Horas</title>
       <style>
         @page { size: A4 portrait; margin: 3cm 2cm 2cm 3cm; }
@@ -2913,7 +2037,7 @@ class Component extends DCLogic {
       </div>
       <h2 style="background:#10265c;color:#fff;padding:10px 14px;margin:0 0 12px;text-align:center;font-weight:bold;">${this.getMesReferenciaTexto()}</h2>
       <table>
-        <thead><tr>${linhaHeader1}</tr><tr>${linhaHeader2}</tr></thead>
+        <thead><tr>${cabecalhos.map((c) => `<th style="padding:6px 8px;border:1px solid #bfbfbf;background:#b5493a;color:#fff;font-size:11px;text-align:center;vertical-align:middle;word-break:break-word;font-weight:bold;">${c}</th>`).join('')}</tr></thead>
         <tbody>${linhas}</tbody>
       </table>
     </body></html>`;
@@ -2939,14 +2063,7 @@ class Component extends DCLogic {
   }
 
   getAcumuladoTodos() {
-    const { ano, mes } = this.getAnoMesExportacao();
-    const geral = this.isVisualizacaoGeral();
     return [...this.state.lancamentosTodos]
-      .filter((l) => {
-        if (geral) return true;
-        const d = new Date(l.dia + 'T00:00:00');
-        return d.getFullYear() === ano && d.getMonth() === mes;
-      })
       .map((l) => {
         const d = new Date(l.dia + 'T00:00:00');
         return {
@@ -3033,14 +2150,12 @@ class Component extends DCLogic {
       carregandoAuth: s.carregandoAuth,
       logado: !!s.usuarioAtual,
       isEntradaLogin: !s.carregandoAuth && !s.usuarioAtual,
-      ehSupervisor: !!s.usuarioAtual && (s.usuarioAtual.perfil === 'supervisor' || s.usuarioAtual.perfil === 'administrador' || s.usuarioAtual.perfil === 'rh'),
+      ehSupervisor: !!s.usuarioAtual && (s.usuarioAtual.perfil === 'supervisor' || s.usuarioAtual.perfil === 'administrador'),
       ehAdministrador: !!s.usuarioAtual && s.usuarioAtual.perfil === 'administrador',
-      podeVerDashboards: !!s.usuarioAtual && (s.usuarioAtual.perfil === 'supervisor' || s.usuarioAtual.perfil === 'administrador'),
       nomeUsuario: s.usuarioAtual ? s.usuarioAtual.nome : '',
       onLoginEmailChange: this.onLoginEmailChange,
       onLoginSenhaChange: this.onLoginSenhaChange,
       onLoginKeyDown: this.onLoginKeyDown,
-      toggleMostrarLoginSenha: this.toggleMostrarLoginSenha,
       fazerLogin: this.fazerLogin,
       sair: this.sair,
       abrirEsqueciSenha: this.abrirEsqueciSenha,
@@ -3050,25 +2165,11 @@ class Component extends DCLogic {
       abrirTrocarSenha: this.abrirTrocarSenha,
       fecharTrocarSenha: this.fecharTrocarSenha,
       onNovaSenhaChange: this.onNovaSenhaChange,
-      toggleMostrarNovaSenha: this.toggleMostrarNovaSenha,
       confirmarTrocaSenha: this.confirmarTrocaSenha,
       confirmExcluirAberto: s.confirmExcluirAberto,
       confirmExcluirData: s.confirmExcluirLancamento ? s.confirmExcluirLancamento.diaFormatado : '',
       cancelarExclusao: this.cancelarExclusao,
       confirmarExclusao: this.confirmarExclusao,
-      confirmHorasExtraAberto: s.confirmHorasExtraAberto,
-      horasExtraPendente: s.horasExtraPendente,
-      cancelarHorasExtra: this.cancelarHorasExtra,
-      confirmarHorasExtra: this.confirmarHorasExtra,
-      duplicataAberta: s.duplicataAberta,
-      fecharDuplicataAviso: this.fecharDuplicataAviso,
-      mesesExportacaoDisponiveis: this.getMesesExportacaoDisponiveis(),
-      mesExportacaoSelecionado: s.mesExportacaoSelecionado,
-      onMesExportacaoChange: this.onMesExportacaoChange,
-      visualizacaoGeral: this.isVisualizacaoGeral(),
-      tituloAcumuladoPeriodo: this.isVisualizacaoGeral()
-        ? 'Acumulado para o período (Geral — todos os meses)'
-        : `Acumulado para o período (${(this.getMesesExportacaoDisponiveis().find((m) => m.valor === s.mesExportacaoSelecionado) || {}).label || ''})`,
       abrirCadastro: this.abrirCadastro,
       cadastroModoLista: s.cadastroModo === 'lista',
       cadastroModoForm: s.cadastroModo === 'form',
@@ -3086,13 +2187,10 @@ class Component extends DCLogic {
       criarFuncionario: this.criarFuncionario,
       selecionarNovoFuncionario: () => this.selecionarNovoPerfil('funcionario'),
       selecionarNovoSupervisor: () => this.selecionarNovoPerfil('supervisor'),
-      selecionarNovoRH: () => this.selecionarNovoPerfil('rh'),
       corPerfilFuncionario: s.novoPerfil === 'funcionario' ? '#10265c' : '#fff',
       corTextoPerfilFuncionario: s.novoPerfil === 'funcionario' ? '#fff' : '#10265c',
       corPerfilSupervisor: s.novoPerfil === 'supervisor' ? '#10265c' : '#fff',
       corTextoPerfilSupervisor: s.novoPerfil === 'supervisor' ? '#fff' : '#10265c',
-      corPerfilRH: s.novoPerfil === 'rh' ? '#10265c' : '#fff',
-      corTextoPerfilRH: s.novoPerfil === 'rh' ? '#fff' : '#10265c',
       cadastroContratoAberto: s.cadastroContratoAberto,
       contratoModoLista: s.contratoModo === 'lista',
       contratoModoForm: s.contratoModo === 'form',
@@ -3202,7 +2300,6 @@ class Component extends DCLogic {
       formOpacity: diaAnteriorPendenteCalc ? 0.5 : 1,
       formPointerEvents: diaAnteriorPendenteCalc ? 'none' : 'auto',
       diaAnteriorFormatado: this.getDiaAnteriorFormatado(),
-      horasDiaUsuarioDisplay: this.getHorasMinDiaUsuario(),
       acumuladoPeriodo: this.getAcumuladoPeriodo(),
       horasSuffixDisplay: s.horasGastas ? 'inline' : 'none',
       horasInputWidth: s.horasGastas ? `${s.horasGastas.length}ch` : '100%',
