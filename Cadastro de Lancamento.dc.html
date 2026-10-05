@@ -421,7 +421,7 @@
 
     <sc-if value="{{ diaAnteriorPendente }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 14px 18px; border-radius: 10px; background: #fdecea; border: 1px solid #f0b7ae; color: #a13a2c; font-size: 14px; font-weight: 500;">
-        ⚠ Lançamento pendente do dia {{ diaAnteriorFormatado }} (mínimo de {{ horasDiaUsuarioDisplay }}h). Regularize para liberar o preenchimento.
+        ⚠ Lançamento pendente do dia {{ diaAnteriorFormatado }} (mínimo de {{ horasDiaUsuarioDisplay }}h). Regularize para liberar o preenchimento (lançamento de férias continua liberado).
       </div>
     </sc-if>
 
@@ -524,7 +524,7 @@
 
     <div style="margin-top: 28px; display: flex; justify-content: flex-end; gap: 12px;">
       <button onClick="{{ onLimpar }}" style="padding: 12px 24px; border-radius: 10px; border: 1px solid #d9d9d9; background: #fff; color: #555; font-size: 15px; cursor: pointer;">Limpar</button>
-      <button onClick="{{ onSalvar }}" disabled="{{ diaAnteriorPendente }}" style="padding: 12px 28px; border-radius: 10px; border: none; background: #b5493a; color: #fff; font-size: 15px; cursor: pointer;">{{ textoSalvar }}</button>
+      <button onClick="{{ onSalvar }}" disabled="{{ salvarBloqueado }}" style="padding: 12px 28px; border-radius: 10px; border: none; background: #b5493a; color: #fff; font-size: 15px; cursor: pointer;">{{ textoSalvar }}</button>
     </div>
 
     <sc-if value="{{ mensagem }}" hint-placeholder-val="{{ false }}">
@@ -2947,6 +2947,8 @@ class Component extends DCLogic {
       horasTrabalhadasMes: horasTrabalhadasMesCalc,
       corHorasMes: horasTrabalhadasMesCalc >= metaMesCalc ? '#2c5aa0' : '#b5493a',
       diaAnteriorPendente: diaAnteriorPendenteCalc,
+      // Férias (tipo FERIA) nunca ficam bloqueadas por dia pendente: a pessoa pode lançar quando quiser.
+      salvarBloqueado: diaAnteriorPendenteCalc && !this.ehFeria(s.tipoTarefa),
       formOpacity: diaAnteriorPendenteCalc ? 0.5 : 1,
       formPointerEvents: diaAnteriorPendenteCalc ? 'none' : 'auto',
       diaAnteriorFormatado: this.getDiaAnteriorFormatado(),
