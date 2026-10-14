@@ -597,13 +597,13 @@
 
     <div style="display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap;">
       <sc-for list="{{ dashboardMeses }}" as="m" hint-placeholder-count="3">
-        <div style="flex: 0 0 calc((100% - 32px) / 3); box-sizing: border-box; border-radius: 14px; background: #fff; padding: {{ m.padding }}; box-shadow: 0 1px 3px rgba(16, 38, 92, 0.06); border: 1px solid #e2e2e2; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+        <div style="flex: 0 0 calc((100% - 32px) / 3); box-sizing: border-box; border-radius: 14px; background: {{ m.fundo }}; padding: {{ m.padding }}; box-shadow: {{ m.sombra }}; border: {{ m.borda }}; display: flex; flex-direction: column; align-items: center; gap: 14px;">
           <div style="font-size: {{ m.fontLabel }}; font-weight: 600; color: #10265c; text-transform: capitalize;">{{ m.label }}</div>
-          <div style="width: {{ m.tamanho }}; height: {{ m.tamanho }}; border-radius: 50%; background: {{ m.gradiente }};"></div>
+          <div style="width: {{ m.tamanho }}; max-width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; background: {{ m.gradiente }};"></div>
           <sc-if value="{{ m.vazio }}" hint-placeholder-val="{{ false }}">
             <div style="color: #999; font-size: 12px;">Sem lançamentos</div>
           </sc-if>
-          <sc-if value="{{ m.destaque }}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{ m.temItens }}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
               <sc-for list="{{ m.itens }}" as="d" hint-placeholder-count="3">
                 <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #333;">
@@ -1068,11 +1068,15 @@ class Component extends DCLogic {
       const destaque = i === 0;
       meses.push({
         label: ref.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }),
-        itens, vazio: total === 0, destaque,
-        gradiente, tamanho: destaque ? '160px' : '90px',
+        itens, vazio: total === 0, temItens: total > 0, destaque,
+        gradiente, tamanho: '240px',
         largura: '220px',
-        padding: destaque ? '24px 20px' : '18px 20px',
-        fontLabel: destaque ? '16px' : '13px',
+        padding: '24px 20px',
+        fontLabel: '17px',
+        // mês vigente em destaque (branco + sombra); meses anteriores com fundo azul mais claro
+        fundo: destaque ? '#ffffff' : '#d3e0f5',
+        borda: destaque ? '1px solid #e2e2e2' : '1px solid #b9cdee',
+        sombra: destaque ? '0 6px 18px rgba(0,0,0,0.28)' : 'none',
       });
     }
     return meses;
