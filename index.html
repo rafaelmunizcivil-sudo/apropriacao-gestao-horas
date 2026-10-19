@@ -753,6 +753,9 @@
       <div style="background: #fff7e6; padding: 14px 20px; border-bottom: 1px solid #f0c36d;">
         <div style="font-size: 16px; color: #8a5a00; font-weight: 600;">⚠️ Funcionários com pendência de lançamento (2+ dias úteis sem preencher)</div>
       </div>
+      <sc-if value="{{ temExcecaoMsg }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 10px 20px; font-size: 14px; font-weight: 500; color: {{ excecaoMsgCor }}; background: {{ excecaoMsgFundo }}; border-bottom: 1px solid #eee;">{{ excecaoMsg }}</div>
+      </sc-if>
       <div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 8px; padding: 12px 20px; border-bottom: 1px solid #eee; font-weight: 600; color: #10265c; font-size: 13px;">
         <div>Funcionário</div>
         <div>Dia pendente</div>
@@ -1040,7 +1043,7 @@ class Component extends DCLogic {
     mesExportacaoSelecionado: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`,
     cadastroAberto: false, novoNome: '', novoEmail: '', novoPerfil: 'funcionario', cadastroMsg: '', cadastroErro: '', cadastroCarregando: false, cadastroModo: 'lista',
     usuariosMapa: {}, usuariosLista: [],
-    contratosExtras: [], atividadesExtras: [], excecoesPreenchimento: [],
+    contratosExtras: [], atividadesExtras: [], excecoesPreenchimento: [], excecaoMsg: '', excecaoMsgTipo: 'ok',
     cadastroContratoAberto: false, novoContratoCodigo: '', novoContratoProjetos: [], novoContratoProjetoInput: '', novoContratoCliente: '', contratoMsg: '', contratoErro: '', contratoModo: 'lista',
     editandoContratoId: null, editandoContratoCodigo: '', editandoContratoProjetos: [], editandoContratoProjetoInput: '', editandoContratoCliente: '', editandoMsg: '', editandoErro: '',
     cadastroAtividadeAberto: false, novaAtivIdentificacao: '', novaAtivCodigo: '', novaAtivDescricao: '', atividadeMsg: '', atividadeErro: '', atividadeModo: 'lista',
@@ -1985,8 +1988,11 @@ class Component extends DCLogic {
     return resultado.sort((a, b) => b.diasUteisTranscorridos - a.diasUteisTranscorridos);
   }
 
-  liberarExcecaoPreenchimento = async (usuarioId, data) => {
+  liberarExcecaoPreenchimento = async (usuarioId, data, nome) => {
     const s = this.state;
+    const [ano, mes, dia] = String(data).split('-');
+    const dataFmt = `${dia}/${mes}/${ano}`;
+    this.setState({ excecaoMsg: `Liberando exceção de ${nome || 'funcionário'} para ${dataFmt}...`, excecaoMsgTipo: 'ok' });
     try {
       await this._FB.ExcecaoPreenchimentoService.liberar({
         usuarioId, data,
@@ -1994,9 +2000,11 @@ class Component extends DCLogic {
         liberadoPorUid: s.usuarioAtual.uid,
         liberadoPorNome: s.usuarioAtual.nome,
       });
-      this.setState({ mensagem: 'Exceção liberada. O funcionário já pode preencher essa data.', mensagemTipo: 'sucesso' });
+      this.setState({ excecaoMsg: `Exceção liberada: ${nome || 'o funcionário'} já pode preencher o dia ${dataFmt}. Se ela tiver outros dias pendentes, o próximo aparece na lista.`, excecaoMsgTipo: 'ok' });
     } catch (e) {
-      this.setState({ mensagem: 'Não foi possível liberar a exceção. Tente novamente.', mensagemTipo: 'erro' });
+      console.error('Falha ao liberar exceção', e);
+      const codigo = (e && (e.code || e.message)) || 'erro desconhecido';
+      this.setState({ excecaoMsg: `Não foi possível liberar a exceção (${codigo}). Se o código for "permission-denied", as regras do Firestore precisam permitir gravação na coleção excecoesPreenchimento para o seu perfil.`, excecaoMsgTipo: 'erro' });
     }
   };
 
@@ -3368,9 +3376,13 @@ class Component extends DCLogic {
       isSupervisorView: s.paginaAtual === 'supervisor',
       funcionariosComPendencia: funcionariosComPendenciaCalc.map((p) => ({
         ...p,
-        onLiberarExcecao: () => this.liberarExcecaoPreenchimento(p.usuarioId, p.diaPendente),
+        onLiberarExcecao: () => this.liberarExcecaoPreenchimento(p.usuarioId, p.diaPendente, p.nome),
       })),
-      temFuncionariosComPendencia: funcionariosComPendenciaCalc.length > 0,
+      temFuncionariosComPendencia: funcionariosComPendenciaCalc.length > 0 || !!s.excecaoMsg,
+      excecaoMsg: s.excecaoMsg,
+      temExcecaoMsg: !!s.excecaoMsg,
+      excecaoMsgCor: s.excecaoMsgTipo === 'erro' ? '#a13a2c' : '#2c7a3d',
+      excecaoMsgFundo: s.excecaoMsgTipo === 'erro' ? '#fdecea' : '#eaf6ec',
       abrirLoginSupervisor: this.abrirLoginSupervisor,
       isDashboardView: s.paginaAtual === 'dashboard',
       dashboardMeses: this.getDashboardMeses(),
