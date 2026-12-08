@@ -392,9 +392,9 @@
             <div style="font-size: 20px; color: {{ d.corSubTexto }}; margin-top: 2px">{{ d.horasLabel }}</div>
           </div>
         </sc-for>
-        <div onClick="{{ hoje.onClick }}" style="flex: 0 0 108px; text-align: center; border-radius: 6px; background: {{ hoje.bg }}; padding: 8px 12px; cursor: pointer;">
-          <div style="font-size: 12px; color: #fff; font-weight: 600; text-transform: capitalize;">{{ hoje.label }}</div>
-          <div style="font-size: 20px; color: #f1f1f1; margin-top: 2px">{{ hoje.horasLabel }}</div>
+        <div onClick="{{ hoje.onClick }}" style="flex: 0 0 108px; text-align: center; border-radius: 6px; background: {{ hoje.bg }}; border: {{ hoje.border }}; padding: 8px 12px; cursor: pointer;">
+          <div style="font-size: 12px; color: {{ hoje.corTexto }}; font-weight: 600; text-transform: capitalize;">{{ hoje.label }}</div>
+          <div style="font-size: 20px; color: {{ hoje.corSubTexto }}; margin-top: 2px">{{ hoje.horasLabel }}</div>
         </div>
         <div style="flex: 0 0 108px; text-align: center; border: 1px solid #c7d1e6; border-radius: 6px; background: #fff; padding: 8px 12px;">
           <div style="font-size: 12px; color: #10265c; font-weight: 600;">Horas Trabalhadas na Semana</div>
@@ -1854,8 +1854,17 @@ class Component extends DCLogic {
     const iso = hoje.toISOString().slice(0, 10);
     const totalHoras = this.state.lancamentos.filter((l) => l.dia === iso).reduce((acc, l) => acc + l.horas, 0);
     const label = `hoje ${String(hoje.getDate()).padStart(2, '0')}/${String(hoje.getMonth() + 1).padStart(2, '0')}/${hoje.getFullYear()}`;
+    // Hoje em feriado (dia útil sem horas): mostra FERIADO em vez de "0h", igual aos botões dos dias anteriores.
+    const isFimDeSemana = hoje.getDay() === 0 || hoje.getDay() === 6;
+    const isFeriado = !isFimDeSemana && this.getFeriados(hoje.getFullYear()).has(iso);
+    const feriadoSemHoras = isFeriado && totalHoras === 0;
     return {
-      label, horasLabel: `${totalHoras}h`, bg: '#10265c',
+      label,
+      horasLabel: feriadoSemHoras ? 'FERIADO' : `${totalHoras}h`,
+      bg: feriadoSemHoras ? '#fff' : '#10265c',
+      border: feriadoSemHoras ? '1px solid #10265c' : 'none',
+      corTexto: feriadoSemHoras ? '#10265c' : '#fff',
+      corSubTexto: feriadoSemHoras ? '#10265c' : '#f1f1f1',
       onClick: () => this.setState({
         diaTrabalho: iso, cliente: '', contrato: '', projeto: '',
         horasGastas: '', tipoTarefa: '', tipoBusca: '', descricao: '', mensagem: '',
