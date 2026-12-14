@@ -479,6 +479,12 @@
       </div>
     </sc-if>
 
+    <sc-if value="{{ diaFeriadoSelecionado }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 14px 18px; border-radius: 10px; background: #e8eefc; border: 1px solid #10265c; color: #10265c; font-size: 14px; font-weight: 500;">
+        🚫 O dia {{ diaFeriadoFormatado }} é FERIADO. Não é permitido lançar horas em feriado (lançamento de férias continua liberado).
+      </div>
+    </sc-if>
+
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 24px;">
 
       <div style="border: 1px solid #e2e2e2; border-radius: 14px; background: #fff; padding: 10px 18px 14px; box-shadow: 0 1px 3px rgba(16, 38, 92, 0.06); position: relative;">
@@ -537,7 +543,10 @@
       <sc-if value="{{ naoEhFeria }}" hint-placeholder-val="{{ true }}">
         <div style="border: 1px solid #e2e2e2; border-radius: 14px; background: #fff; padding: 10px 18px 14px; box-shadow: 0 1px 3px rgba(16, 38, 92, 0.06); position: relative;">
           <div style="font-size: 14px; color: #b48a7c; margin-bottom: 2px">Dia de trabalho*</div>
-          <input type="date" value="{{ diaTrabalho }}" onChange="{{ onDiaChange }}" min="{{ diaMinPermitido }}" max="{{ diaMaxPermitido }}" style="width: 100%; border: none; outline: none; background: transparent; font-size: 20px; color: #333">
+          <input type="date" value="{{ diaTrabalho }}" onChange="{{ onDiaChange }}" disabled="{{ diaBloqueadoEdicao }}" min="{{ diaMinPermitido }}" max="{{ diaMaxPermitido }}" style="width: 100%; border: none; outline: none; background: transparent; font-size: 20px; color: #333">
+          <sc-if value="{{ diaBloqueadoEdicao }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 12px; color: #a13a2c; margin-top: 2px;">🔒 Dia bloqueado na edição</div>
+          </sc-if>
         </div>
       </sc-if>
 
@@ -1683,6 +1692,10 @@ class Component extends DCLogic {
     return dataMaisAntigaLiberada || piso;
   }
   onDiaChange = (e) => {
+    if (this.state.editingId) {
+      this.setState({ mensagem: 'Ao editar um lançamento não é possível alterar o dia. Exclua o lançamento e crie outro no dia correto.', mensagemTipo: 'erro' });
+      return;
+    }
     const v = e.target.value;
     const hojeStr = new Date().toISOString().slice(0, 10);
     const minStr = this.getDiaMinPermitido();
@@ -1704,12 +1717,24 @@ class Component extends DCLogic {
   onDescricaoChange = (e) => this.setState({ descricao: e.target.value.slice(0, 500) });
 
   onLimpar = () => this.setState((s) => ({
+    editingId: null,
     cliente: '', contrato: '', projeto: '', horasGastas: '', tipoTarefa: '', tipoBusca: '', descricao: '', mensagem: '',
     feriasInicio: '', feriasFim: '', feriasResetKey: s.feriasResetKey + 1,
     ...(DEFAULTS_POR_EMAIL[s.usuarioAtual && s.usuarioAtual.email] || {}),
   }));
 
   ehFeria(tipoTarefa) { return (tipoTarefa || '').startsWith('FERIA'); }
+
+  // Feriado (nacional/municipal da lista getFeriados): não é permitido lançar horas nesse dia.
+  ehDiaFeriado(iso) {
+    const ano = Number(String(iso || '').slice(0, 4));
+    return !!ano && this.getFeriados(ano).has(iso);
+  }
+
+  formatarDiaBR(iso) {
+    const [a, m, d] = String(iso || '').split('-');
+    return d && m && a ? `${d}/${m}/${a}` : '';
+  }
 
   onSalvar = async () => {
     if (this._salvandoLancamento) return;
@@ -1738,6 +1763,17 @@ class Component extends DCLogic {
         this.setState({ mensagem: 'Prazo de preenchimento encerrado para essa data (mais de 5 dias úteis). Fale com a coordenação se precisar de uma exceção.', mensagemTipo: 'erro' });
         return;
       }
+    }
+    if (!isFeria && s.editingId) {
+      const original = s.lancamentos.find((l) => l.id === s.editingId);
+      if (original && original.dia !== s.diaTrabalho) {
+        this.setState({ mensagem: 'Não é permitido alterar o dia de um lançamento. Exclua o lançamento e crie outro no dia correto.', mensagemTipo: 'erro' });
+        return;
+      }
+    }
+    if (!isFeria && this.ehDiaFeriado(s.diaTrabalho)) {
+      this.setState({ mensagem: `O dia ${this.formatarDiaBR(s.diaTrabalho)} é feriado. Não é permitido lançar horas em feriado.`, mensagemTipo: 'erro' });
+      return;
     }
     if (isFeria && s.feriasFim < s.feriasInicio) {
       this.setState({ mensagem: 'A data de fim das férias não pode ser anterior ao início.', mensagemTipo: 'erro' });
@@ -1798,8 +1834,11 @@ class Component extends DCLogic {
         this.setState((prev) => ({ mensagem: `${dias.length} dia(s) de férias lançado(s) com sucesso.`, mensagemTipo: 'ok', editingId: null, feriasInicio: '', feriasFim: '', feriasResetKey: prev.feriasResetKey + 1 }));
         return;
       }
+      // Na edição o dia NUNCA muda: usa sempre o dia gravado no lançamento original.
+      const originalEdicao = s.editingId ? s.lancamentos.find((l) => l.id === s.editingId) : null;
+      const diaFinal = originalEdicao && originalEdicao.dia ? originalEdicao.dia : s.diaTrabalho;
       const dadosDepois = {
-        usuarioId: s.usuarioAtual.uid, dia: s.diaTrabalho, horas, cliente: s.cliente, contrato: s.contrato,
+        usuarioId: s.usuarioAtual.uid, dia: diaFinal, horas, cliente: s.cliente, contrato: s.contrato,
         projeto: s.projeto, tipoTarefa: s.tipoTarefa, descricao: s.descricao, status: 'ativo',
       };
       if (s.editingId) {
@@ -1874,7 +1913,7 @@ class Component extends DCLogic {
         corTexto: neutro ? '#10265c' : '#fff',
         corSubTexto: isFeriado ? '#10265c' : (isWeekend ? '#665f2b' : '#f1f1f1'),
         onClick: () => this.setState({
-          diaTrabalho: iso, cliente: '', contrato: '', projeto: '',
+          editingId: null, diaTrabalho: iso, cliente: '', contrato: '', projeto: '',
           horasGastas: '', tipoTarefa: '', tipoBusca: '', descricao: '', mensagem: '',
         }),
       });
@@ -2057,7 +2096,7 @@ class Component extends DCLogic {
       corTexto: feriadoSemHoras ? '#10265c' : '#fff',
       corSubTexto: feriadoSemHoras ? '#10265c' : '#f1f1f1',
       onClick: () => this.setState({
-        diaTrabalho: iso, cliente: '', contrato: '', projeto: '',
+        editingId: null, diaTrabalho: iso, cliente: '', contrato: '', projeto: '',
         horasGastas: '', tipoTarefa: '', tipoBusca: '', descricao: '', mensagem: '',
       }),
     };
@@ -3435,7 +3474,10 @@ class Component extends DCLogic {
       corHorasMes: horasTrabalhadasMesCalc >= metaMesCalc ? '#2c5aa0' : '#b5493a',
       diaAnteriorPendente: diaAnteriorPendenteCalc,
       // Férias (tipo FERIA) nunca ficam bloqueadas por dia pendente: a pessoa pode lançar quando quiser.
-      salvarBloqueado: diaAnteriorPendenteCalc && !this.ehFeria(s.tipoTarefa),
+      diaFeriadoSelecionado: !this.ehFeria(s.tipoTarefa) && this.ehDiaFeriado(s.diaTrabalho),
+      diaFeriadoFormatado: this.formatarDiaBR(s.diaTrabalho),
+      diaBloqueadoEdicao: !!s.editingId,
+      salvarBloqueado: (diaAnteriorPendenteCalc || (this.ehDiaFeriado(s.diaTrabalho))) && !this.ehFeria(s.tipoTarefa),
       formOpacity: diaAnteriorPendenteCalc ? 0.5 : 1,
       formPointerEvents: diaAnteriorPendenteCalc ? 'none' : 'auto',
       diaAnteriorFormatado: this.getDiaAnteriorFormatado(),
