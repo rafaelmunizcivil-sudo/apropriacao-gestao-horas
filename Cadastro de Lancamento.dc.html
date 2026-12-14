@@ -422,7 +422,7 @@
 
     <sc-if value="{{ diaAnteriorPendente }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 14px 18px; border-radius: 10px; background: #fdecea; border: 1px solid #f0b7ae; color: #a13a2c; font-size: 14px; font-weight: 500;">
-        ⚠ Lançamento pendente do dia {{ diaAnteriorFormatado }} (mínimo de {{ horasDiaUsuarioDisplay }}h). Regularize para liberar o preenchimento (lançamento de férias continua liberado).
+        ⚠ Lançamento pendente do dia {{ diaAnteriorFormatado }} (mínimo de {{ horasDiaUsuarioDisplay }}h). Regularize para liberar o preenchimento. Se o prazo desse dia já encerrou, fale com a coordenação para liberar a exceção (lançamento de férias continua liberado).
       </div>
     </sc-if>
 
@@ -939,6 +939,10 @@ async function esperarEmailJS(timeoutMs = 8000) {
 // O sistema só tem dados válidos a partir dessa data. Nenhuma trava,
 // contagem de pendência ou calendário deve olhar pra antes disso.
 const DATA_INICIO_SISTEMA = '2026-09-01';
+// A partir desta data, um dia útil em aberto continua bloqueando os dias seguintes MESMO depois
+// de vencer o prazo de 5 dias úteis (só a coordenação libera, via exceção). Dias anteriores a esta
+// data (ex.: outubro) não bloqueiam — já foram tratados.
+const DATA_INICIO_BLOQUEIO_VENCIDOS = '2026-11-01';
 
 class Component extends DCLogic {
   state = {
@@ -1730,6 +1734,18 @@ class Component extends DCLogic {
     return dias;
   }
 
+  // Onde começa a varredura de dias em aberto: a janela de 5 dias úteis (ou a exceção liberada) OU,
+  // se for mais antigo, o início do bloqueio de dias vencidos (nunca antes do 1º lançamento da pessoa,
+  // para não bloquear quem entrou depois por dias em que ainda nem trabalhava aqui).
+  getInicioVarreduraPendencia() {
+    const minJanela = this.getDiaMinPermitido();
+    const dias = this.state.lancamentos.map((l) => l.dia).filter(Boolean).sort();
+    const primeiro = dias[0];
+    if (!primeiro) return minJanela;
+    const inicio = primeiro > DATA_INICIO_BLOQUEIO_VENCIDOS ? primeiro : DATA_INICIO_BLOQUEIO_VENCIDOS;
+    return inicio < minJanela ? inicio : minJanela;
+  }
+
   getPrimeiroDiaPendente() {
     // varre todos os dias úteis dentro da janela de edição permitida (até o dia sendo preenchido),
     // e retorna o mais antigo com menos de 8h. Ancorado na janela permitida (não no primeiro
@@ -1737,7 +1753,7 @@ class Component extends DCLogic {
     // do funcionário — inclusive quando é o próprio primeiro lançamento dele.
     const diaAtual = new Date(this.state.diaTrabalho + 'T00:00:00');
     if (isNaN(diaAtual.getTime())) return null;
-    const cursor = new Date(this.getDiaMinPermitido() + 'T00:00:00');
+    const cursor = new Date(this.getInicioVarreduraPendencia() + 'T00:00:00');
     const feriadosCache = {};
     while (cursor < diaAtual) {
       const ano = cursor.getFullYear();
